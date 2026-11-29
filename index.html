@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#667eea">
 <title>Allator — решатель уравнений</title>
 <style>
-:root{--bg-grad-1:#667eea;--bg-grad-2:#764ba2;--card-bg:rgba(255,255,255,0.92);--text-main:#2d2a4a;--text-soft:#7a7699;--accent:#667eea;--accent-dark:#4a3f8f;--input-border:#e0ddef;--input-bg:#fff;--result-bg:#f8f7ff;--key-bg:#f0eefc;--key-bg-active:#667eea;--key-fn-bg:#e8f4fd;--key-fn-text:#2b7bc0;--key-del-bg:#fdecea;--key-del-text:#d63031;--err-bg:#fdecea;--err-text:#d63031;--grid-line:#eeeafc;--axis-line:#c8c4e8;--chart-bg:#fdfdff;--root-dot:#e17055;--divider:#d5d0f0;--shadow:0 20px 60px rgba(30,20,80,0.35);--glow:0 0 30px rgba(102,126,234,0.4)}
-[data-theme="dark"]{--card-bg:rgba(30,28,52,0.92);--text-main:#eceaff;--text-soft:#9a94c4;--accent:#8b93ff;--accent-dark:#b3b8ff;--input-border:#3d3968;--input-bg:#262347;--result-bg:#262347;--key-bg:#34305e;--key-bg-active:#667eea;--key-fn-bg:#2a3f5e;--key-fn-text:#7fc3ff;--key-del-bg:#4e2a35;--key-del-text:#ff8a94;--err-bg:#4e2a35;--err-text:#ff8a94;--grid-line:#2e2a52;--axis-line:#4a4578;--chart-bg:#221f40;--root-dot:#ff8a5c;--divider:#3d3968;--shadow:0 20px 60px rgba(0,0,0,0.6);--glow:0 0 40px rgba(102,126,234,0.25)}
-[data-theme="midnight"]{--bg-grad-1:#0f0c29;--bg-grad-2:#302b63;--card-bg:rgba(28,25,58,0.85);--text-main:#eae8ff;--text-soft:#8f8ab8;--accent:#a78bfa;--accent-dark:#c4b5fd;--input-border:#3f3a70;--input-bg:#262250;--result-bg:#262250;--key-bg:#332e63;--key-bg-active:#a78bfa;--key-fn-bg:#2c3e63;--key-fn-text:#7dd3fc;--key-del-bg:#522a3e;--key-del-text:#fb7185;--err-bg:#522a3e;--err-text:#fb7185;--grid-line:#2d2856;--axis-line:#4c468a;--chart-bg:#211d48;--root-dot:#fb923c;--divider:#3f3a70;--shadow:0 20px 60px rgba(0,0,0,0.65);--glow:0 0 45px rgba(167,139,250,0.3)}
+:root{--bg-grad-1:#667eea;--bg-grad-2:#764ba2;--card-bg:rgba(255,255,255,0.92);--text-main:#2d2a4a;--text-soft:#7a7699;--accent:#667eea;--accent-dark:#4a3f8f;--input-border:#e0ddef;--input-bg:#fff;--result-bg:#f8f7ff;--key-bg:#f0eefc;--key-bg-active:#667eea;--key-fn-bg:#e8f4fd;--key-fn-text:#2b7bc0;--key-del-bg:#fdecea;--key-del-text:#d63031;--err-bg:#fdecea;--err-text:#d63031;--ok-text:#1e9e5a;--grid-line:#eeeafc;--axis-line:#c8c4e8;--chart-bg:#fdfdff;--root-dot:#e17055;--divider:#d5d0f0;--shadow:0 20px 60px rgba(30,20,80,0.35);--glow:0 0 30px rgba(102,126,234,0.4)}
+[data-theme="dark"]{--card-bg:rgba(30,28,52,0.92);--text-main:#eceaff;--text-soft:#9a94c4;--accent:#8b93ff;--accent-dark:#b3b8ff;--input-border:#3d3968;--input-bg:#262347;--result-bg:#262347;--key-bg:#34305e;--key-bg-active:#667eea;--key-fn-bg:#2a3f5e;--key-fn-text:#7fc3ff;--key-del-bg:#4e2a35;--key-del-text:#ff8a94;--err-bg:#4e2a35;--err-text:#ff8a94;--ok-text:#5ce08f;--grid-line:#2e2a52;--axis-line:#4a4578;--chart-bg:#221f40;--root-dot:#ff8a5c;--divider:#3d3968;--shadow:0 20px 60px rgba(0,0,0,0.6);--glow:0 0 40px rgba(102,126,234,0.25)}
+[data-theme="midnight"]{--bg-grad-1:#0f0c29;--bg-grad-2:#302b63;--card-bg:rgba(28,25,58,0.85);--text-main:#eae8ff;--text-soft:#8f8ab8;--accent:#a78bfa;--accent-dark:#c4b5fd;--input-border:#3f3a70;--input-bg:#262250;--result-bg:#262250;--key-bg:#332e63;--key-bg-active:#a78bfa;--key-fn-bg:#2c3e63;--key-fn-text:#7dd3fc;--key-del-bg:#522a3e;--key-del-text:#fb7185;--err-bg:#522a3e;--err-text:#fb7185;--ok-text:#6ee7a0;--grid-line:#2d2856;--axis-line:#4c468a;--chart-bg:#211d48;--root-dot:#fb923c;--divider:#3f3a70;--shadow:0 20px 60px rgba(0,0,0,0.65);--glow:0 0 45px rgba(167,139,250,0.3)}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{font-family:'Segoe UI',sans-serif;min-height:100vh;background:linear-gradient(135deg,var(--bg-grad-1) 0%,var(--bg-grad-2) 100%);background-attachment:fixed;transition:background .5s;display:flex;justify-content:center;align-items:flex-start;padding:16px;color:var(--text-main)}
 .blob{position:fixed;border-radius:50%;filter:blur(60px);opacity:.45;pointer-events:none;z-index:0;animation:float 14s ease-in-out infinite alternate}
@@ -66,13 +66,46 @@ button.solve:active{transform:scale(.97)}
 .result .answer{margin-top:10px;padding-top:10px;border-top:1px dashed var(--divider);font-size:19px;font-weight:700;color:var(--accent);word-break:break-word}
 .copy-btn{margin-top:12px;padding:8px 16px;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
 .copy-btn:hover{background:var(--accent);color:#fff}
-.hist-item{display:flex;align-items:center;padding:9px 10px;border-radius:10px;cursor:pointer;font-family:'Consolas',monospace;font-size:14px;color:var(--text-main);transition:.15s;word-break:break-all}
-.hist-item:hover{background:var(--key-bg)}
-.hist-empty{padding:14px;color:var(--text-soft);font-size:14px;text-align:center}
-.hist-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.hist-clear{border:none;background:var(--key-del-bg);color:var(--key-del-text);border-radius:8px;padding:5px 12px;font-size:11px;font-weight:600;cursor:pointer;flex-shrink:0}
-.toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,20px);opacity:0;background:var(--accent-dark);color:#fff;padding:10px 20px;border-radius:999px;font-size:14px;font-weight:600;pointer-events:none;transition:.3s;z-index:200;box-shadow:var(--shadow)}
-.toast.show{opacity:1;transform:translate(-50%,0)}
+/* ===== НОВЫЕ БЛОКИ ===== */
+.tip{margin-top:16px;background:var(--result-bg);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55;color:var(--text-main);animation:appear .35s ease both}
+.tip .t-ico{font-size:18px;margin-right:6px}
+.widget{margin-top:14px;background:var(--result-bg);border-radius:14px;padding:14px 16px;animation:appear .35s ease both}
+.w-head{display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none}
+.w-head .panel-title{margin:0}
+.w-arrow{color:var(--text-soft);transition:transform .25s;font-size:14px;flex-shrink:0}
+.widget.collapsed .w-body{display:none}
+.widget.collapsed .w-arrow{transform:rotate(-90deg)}
+.w-body{margin-top:12px}
+.t-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.t-opt{border:1px solid var(--divider);background:var(--key-bg);color:var(--accent-dark);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
+.t-opt.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.t-eq{font-family:'Consolas',monospace;font-size:19px;font-weight:700;color:var(--accent-dark);padding:12px;background:var(--input-bg);border-radius:10px;margin-bottom:10px;min-height:48px;display:flex;align-items:center}
+.t-row2{display:flex;gap:8px;flex-wrap:wrap}
+.t-in{flex:1;min-width:140px;padding:10px 12px;border:2px solid var(--input-border);border-radius:10px;background:var(--input-bg);color:var(--text-main);font-size:16px;font-family:'Consolas',monospace;outline:none}
+.t-in:focus{border-color:var(--accent)}
+.t-feed{min-height:22px;margin-top:8px;font-size:14px;font-weight:600}
+.t-feed.ok{color:var(--ok-text)}.t-feed.bad{color:var(--err-text)}
+.t-score{margin-top:8px;font-size:13px;color:var(--text-soft)}
+.t-score b{color:var(--accent-dark)}
+details{margin-bottom:8px;border-bottom:1px dashed var(--divider);padding-bottom:6px}
+details:last-child{border-bottom:none}
+summary{cursor:pointer;font-weight:700;color:var(--accent-dark);font-size:14px;padding:6px 0;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:'▸ ';transition:.2s}
+details[open] summary::before{content:'▾ '}
+.ref-body{padding:6px 2px 10px;font-size:14px;line-height:1.9;color:var(--text-main)}
+.ref-body code{font-family:'Consolas',monospace;background:var(--key-bg);padding:1px 7px;border-radius:6px;white-space:nowrap}
+select.sel{padding:10px;border:2px solid var(--input-border);border-radius:10px;background:var(--input-bg);color:var(--text-main);font-size:14px;outline:none;flex:1;min-width:70px}
+.c-row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.c-row .c-arrow{color:var(--text-soft);font-weight:700}
+.c-row input{width:100px;flex-shrink:0;padding:10px;border:2px solid var(--input-border);border-radius:10px;background:var(--input-bg);color:var(--text-main);font-size:16px;font-family:'Consolas',monospace;outline:none}
+.c-row input:focus{border-color:var(--accent)}
+.conv-res{margin-top:12px;font-size:19px;font-weight:700;color:var(--accent-dark);font-family:'Consolas',monospace;word-break:break-all}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.st{text-align:center;background:var(--key-bg);border-radius:12px;padding:10px 4px;transition:.25s}
+.st:hover{transform:translateY(-2px)}
+.st-num{font-size:20px;font-weight:800;color:var(--accent-dark);word-break:break-word}
+.st-lbl{font-size:11px;color:var(--text-soft);margin-top:2px}
 canvas{margin-top:18px;width:100%;height:260px;border-radius:14px;background:var(--chart-bg);display:none;animation:appear .35s ease both}
 .footer{margin-top:20px;text-align:center;font-size:12px;color:var(--text-soft)}
 .overlay{position:fixed;inset:0;background:rgba(15,12,41,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;justify-content:center;align-items:center;z-index:100;padding:14px}
@@ -93,21 +126,28 @@ canvas{margin-top:18px;width:100%;height:260px;border-radius:14px;background:var
 .chem-res{margin-top:12px;background:var(--result-bg);border-radius:12px;padding:12px;display:none;line-height:1.7;font-size:14px}
 .chem-res .answer{margin-top:8px;padding-top:8px;border-top:1px dashed var(--divider);font-size:17px;font-weight:700;color:var(--accent)}
 .chem-err{margin-top:10px;color:var(--err-text);background:var(--err-bg);border-radius:10px;padding:8px 12px;display:none;font-size:13px}
+.hist-item{display:flex;align-items:center;padding:9px 10px;border-radius:10px;cursor:pointer;font-family:'Consolas',monospace;font-size:14px;color:var(--text-main);transition:.15s;word-break:break-all}
+.hist-item:hover{background:var(--key-bg)}
+.hist-empty{padding:14px;color:var(--text-soft);font-size:14px;text-align:center}
+.hist-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.hist-clear{border:none;background:var(--key-del-bg);color:var(--key-del-text);border-radius:8px;padding:5px 12px;font-size:11px;font-weight:600;cursor:pointer;flex-shrink:0}
+.toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,20px);opacity:0;background:var(--accent-dark);color:#fff;padding:10px 20px;border-radius:999px;font-size:14px;font-weight:600;pointer-events:none;transition:.3s;z-index:200;box-shadow:var(--shadow)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 /* ===== Плавная анимация для функциональных кнопок ===== */
 .key.fn,.key.del,
 .ckey.op,.ckey.clr,.ckey.eq,
 button.solve,.menu-item,.menu-btn,
-.custom-btn,.theme-btn,.hist-clear,.copy-btn{
+.custom-btn,.theme-btn,.hist-clear,.copy-btn,.t-opt{
   transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s ease,background .25s ease,color .25s ease;
   animation:pop-in .45s cubic-bezier(.34,1.56,.64,1) both;
 }
 @keyframes pop-in{from{opacity:0;transform:translateY(10px) scale(.85)}to{opacity:1;transform:translateY(0) scale(1)}}
 .key.fn:hover,.ckey.op:hover,.ckey.clr:hover,
 button.solve:hover,.menu-item:hover,.menu-btn:hover,
-.custom-btn:hover,.theme-btn:hover,.hist-clear:hover,.copy-btn:hover{transform:translateY(-2px) scale(1.06);box-shadow:var(--glow)}
+.custom-btn:hover,.theme-btn:hover,.hist-clear:hover,.copy-btn:hover,.t-opt:hover{transform:translateY(-2px) scale(1.06);box-shadow:var(--glow)}
 .key.fn:active,.ckey.op:active,.ckey.clr:active,
 button.solve:active,.menu-item:active,.menu-btn:active,
-.custom-btn:active,.theme-btn:active,.hist-clear:active,.copy-btn:active{transform:scale(.92);box-shadow:none}
+.custom-btn:active,.theme-btn:active,.hist-clear:active,.copy-btn:active,.t-opt:active{transform:scale(.92);box-shadow:none}
 .key.fn:nth-of-type(1){animation-delay:.02s}
 .key.fn:nth-of-type(2){animation-delay:.05s}
 .key.fn:nth-of-type(3){animation-delay:.08s}
@@ -180,6 +220,122 @@ button.solve:active,.menu-item:active,.menu-btn:active,
     <div class="error" id="err"></div>
     <div class="result" id="result"></div>
     <canvas id="chart" width="540" height="300"></canvas>
+
+    <!-- СОВЕТ ДНЯ -->
+    <div class="tip" id="tipBox"><span class="t-ico">💡</span><b>Совет дня:</b> <span id="tipText"></span></div>
+
+    <!-- ТРЕНАЖЁР -->
+    <div class="widget" id="trainerWidget">
+      <div class="w-head"><span class="panel-title">🎯 Тренажёр примеров</span><span class="w-arrow">▾</span></div>
+      <div class="w-body">
+        <div class="t-row">
+          <button class="t-opt active" data-gen="linear">Линейные</button>
+          <button class="t-opt" data-gen="quad">Квадратные</button>
+          <button class="t-opt" data-gen="mix">Микс</button>
+        </div>
+        <div class="t-eq" id="trEq">Нажми «Новый пример»</div>
+        <div class="t-row2">
+          <input type="text" class="t-in" id="trAns" placeholder="ответ (для двух корней: 2; 3)" autocomplete="off" inputmode="text">
+          <button class="solve" id="trCheck" style="padding:10px 16px;font-size:14px">Проверить</button>
+          <button class="btn-reset" id="trNew" style="width:auto;padding:10px 14px;white-space:nowrap">Новый пример</button>
+        </div>
+        <div class="t-feed" id="trFeed"></div>
+        <div class="t-score">Серия: <b id="trSeries">0</b> · Лучшая: <b id="trBest">0</b></div>
+      </div>
+    </div>
+
+    <!-- СПРАВОЧНИК ФОРМУЛ -->
+    <div class="widget collapsed" id="refWidget">
+      <div class="w-head"><span class="panel-title">📚 Справочник формул</span><span class="w-arrow">▾</span></div>
+      <div class="w-body">
+        <details open>
+          <summary>Формулы сокращённого умножения</summary>
+          <div class="ref-body">
+            <code>(a+b)² = a² + 2ab + b²</code><br>
+            <code>(a−b)² = a² − 2ab + b²</code><br>
+            <code>a² − b² = (a−b)(a+b)</code><br>
+            <code>a³ + b³ = (a+b)(a² − ab + b²)</code><br>
+            <code>a³ − b³ = (a−b)(a² + ab + b²)</code>
+          </div>
+        </details>
+        <details>
+          <summary>Квадратные уравнения</summary>
+          <div class="ref-body">
+            <code>D = b² − 4ac</code><br>
+            <code>x₁,₂ = (−b ± √D) / 2a</code><br>
+            Теорема Виета (для ax²+bx+c=0):<br>
+            <code>x₁ + x₂ = −b/a</code> и <code>x₁ · x₂ = c/a</code>
+          </div>
+        </details>
+        <details>
+          <summary>Прогрессии</summary>
+          <div class="ref-body">
+            Арифметическая: <code>aₙ = a₁ + d(n−1)</code>, <code>Sₙ = (a₁+aₙ)·n/2</code><br>
+            Геометрическая: <code>bₙ = b₁·q^(n−1)</code>, <code>Sₙ = b₁(qⁿ−1)/(q−1)</code>
+          </div>
+        </details>
+        <details>
+          <summary>Производные</summary>
+          <div class="ref-body">
+            <code>(xⁿ)' = n·x^(n−1)</code> · <code>(e^x)' = e^x</code> · <code>(a^x)' = a^x·ln a</code><br>
+            <code>(ln x)' = 1/x</code> · <code>(log_a x)' = 1/(x·ln a)</code><br>
+            <code>(sin x)' = cos x</code> · <code>(cos x)' = −sin x</code> · <code>(tg x)' = 1/cos²x</code><br>
+            <code>(u·v)' = u'v + uv'</code> · <code>(u/v)' = (u'v − uv')/v²</code>
+          </div>
+        </details>
+        <details>
+          <summary>Интегралы</summary>
+          <div class="ref-body">
+            <code>∫xⁿ dx = x^(n+1)/(n+1) + C</code><br>
+            <code>∫dx/x = ln|x| + C</code> · <code>∫e^x dx = e^x + C</code><br>
+            <code>∫sin x dx = −cos x + C</code> · <code>∫cos x dx = sin x + C</code><br>
+            <code>∫dx/(1+x²) = arctg x + C</code> · <code>∫dx/√(1−x²) = arcsin x + C</code>
+          </div>
+        </details>
+        <details>
+          <summary>Тригонометрия</summary>
+          <div class="ref-body">
+            <code>sin²x + cos²x = 1</code><br>
+            <code>sin 2x = 2·sin x·cos x</code><br>
+            <code>cos 2x = cos²x − sin²x</code><br>
+            <code>tg x = sin x / cos x</code>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- КОНВЕРТЕР ВЕЛИЧИН -->
+    <div class="widget" id="convWidget">
+      <div class="w-head"><span class="panel-title">📐 Конвертер величин</span><span class="w-arrow">▾</span></div>
+      <div class="w-body">
+        <select class="sel" id="convCat" style="width:100%">
+          <option value="Длина">Длина</option>
+          <option value="Масса">Масса</option>
+          <option value="Время">Время</option>
+          <option value="Температура">Температура</option>
+        </select>
+        <div class="c-row">
+          <input type="text" id="convVal" value="1" autocomplete="off" inputmode="decimal">
+          <select class="sel" id="convFrom"></select>
+          <span class="c-arrow">→</span>
+          <select class="sel" id="convTo"></select>
+        </div>
+        <div class="conv-res" id="convRes"></div>
+      </div>
+    </div>
+
+    <!-- СТАТИСТИКА -->
+    <div class="widget" id="statsWidget">
+      <div class="w-head"><span class="panel-title">📊 Статистика</span><span class="w-arrow">▾</span></div>
+      <div class="w-body">
+        <div class="stats-grid">
+          <div class="st"><div class="st-num" id="stTotal">0</div><div class="st-lbl">решено всего</div></div>
+          <div class="st"><div class="st-num" id="stFav">—</div><div class="st-lbl">любимый тип</div></div>
+          <div class="st"><div class="st-num" id="stStreak">0</div><div class="st-lbl">дней подряд</div></div>
+          <div class="st"><div class="st-num" id="stBest">0</div><div class="st-lbl">лучшая серия</div></div>
+        </div>
+      </div>
+    </div>
 
     <div class="footer">Сайт создали: giver | uno</div>
   </div>
@@ -384,15 +540,10 @@ function integrate(node,env){
   const simpson=(lo,hi,n)=>{
     if(lo===hi)return 0;
     const h=(hi-lo)/n;
-    let sum=0;
-    for(let i=0;i<=n;i++){
-      const v=fx(lo+i*h);
-      if(!isFinite(v))throw new Error('∫: функция не определена где-то на отрезке (например, ln от отрицательного числа)');
-      sum+=(i===0||i===n)?1:(i%2?4:2);
-    }
     let total=0;
     for(let i=0;i<=n;i++){
       const v=fx(lo+i*h);
+      if(!isFinite(v))throw new Error('∫: функция не определена где-то на отрезке (например, ln от отрицательного числа)');
       total+=(i===0||i===n)?v:(i%2?4:2)*v;
     }
     return total*h/3;
@@ -527,11 +678,12 @@ function polyStr(c){const parts=[];for(let i=c.length-1;i>=0;i--){if(Math.abs(c[
 function solveEq(L,R){
   const F={t:'op',op:'-',l:L,r:R};
   const f=x=>evalNode(F,x);
-  const steps=[];let answer='';let roots=[];
+  const steps=[];let answer='';let roots=[];let type='с функциями';
   const poly=toPoly(F,8);
   if(poly){
     while(poly.length>1&&Math.abs(poly[poly.length-1])<1e-12)poly.pop();
     const deg=poly.length-1;
+    type=deg===1?'линейные':deg===2?'квадратные':'многочлены';
     steps.push('Переносим всё в левую часть: '+polyStr(poly)+' = 0');
     if(deg===0){
       answer=Math.abs(poly[0])<1e-12?'Верно при любом x':'Решений нет';
@@ -575,7 +727,7 @@ function solveEq(L,R){
     if(roots.length){answer='x ≈ '+roots.map(r=>(+r.toFixed(6)).toString()).join(',  ');steps.push('Найдено корней: '+roots.length+' (в диапазоне поиска)')}
     else answer='Действительных корней не найдено (возможно, их нет или они далеко)';
   }
-  return {steps,answer,f,roots};
+  return {steps,answer,f,roots,type};
 }
 function solveIneq(L,R,rel){
   const F={t:'op',op:'-',l:L,r:R};
@@ -592,7 +744,7 @@ function solveIneq(L,R,rel){
     if(deg<=0){
       const v=poly[0]||0;
       const ok=rel==='>'?v>0:rel==='<'?v<0:rel==='>='?v>=0:v<=0;
-      return {steps,answer:ok?'x ∈ (−∞; +∞) — верно при любом x':'нет решений',f,roots:[]};
+      return {steps,answer:ok?'x ∈ (−∞; +∞) — верно при любом x':'нет решений',f,roots:[],type:'неравенства'};
     }
     if(deg===1){
       roots=[-poly[0]/poly[1]];
@@ -640,7 +792,7 @@ function solveIneq(L,R,rel){
   }else{
     answer='нет решений';
   }
-  return {steps,answer,f,roots};
+  return {steps,answer,f,roots,type:'неравенства'};
 }
 function solveSystem(chunks){
   const steps=['Система из '+chunks.length+' уравнений — ищем общие корни'];
@@ -661,7 +813,7 @@ function solveSystem(chunks){
     .filter((x,i,arr)=>arr.findIndex(y=>Math.abs(y-x)<1e-6)===i);
   const answer=common.length?'Общий корень системы: x = '+common.map(fmt).join(', '):'Общих корней нет';
   steps.push(common.length?'Пересечение решений дало '+common.length+' корень(ней)':'Множества корней не пересекаются');
-  return {steps,answer,f:firstF,roots:common};
+  return {steps,answer,f:firstF,roots:common,type:'системы'};
 }
 function solveOne(str){
   const norm=str.replace(/≤/g,'<=').replace(/≥/g,'>=');
@@ -702,6 +854,7 @@ function solve(){
     document.getElementById('copyBtn').onclick=()=>copyText(res.answer);
     result.style.display='block';
     addHistory(raw);
+    bumpStats(res.type||'прочее');
     drawPlot(res.f,res.roots||[]);
   }catch(e){err.textContent='Не получилось разобрать: '+e.message;err.style.display='block'}
 }
@@ -786,6 +939,174 @@ document.querySelector('.key[data-del]').addEventListener('click',()=>{
 });
 document.querySelector('.key[data-clear]').addEventListener('click',()=>{eqInput.value='';eqInput.focus()});
 document.querySelectorAll('.ex').forEach(b=>{b.onclick=()=>{eqInput.value=b.textContent;solve()}});
+/* ===== Сворачиваемые виджеты ===== */
+document.querySelectorAll('.w-head').forEach(h=>{
+  h.addEventListener('click',()=>h.parentElement.classList.toggle('collapsed'));
+});
+/* ===== СОВЕТ ДНЯ (меняется каждый день) ===== */
+const TIPS=[
+  'Проверяй корни подстановкой: подставь ответ обратно в уравнение — совпало? Значит, верно.',
+  'Перед дискриминантом приведи уравнение к виду ax² + bx + c = 0 — так меньше шансов потерять знак.',
+  'Если D = 0, корень один, но он «двойной»: график лишь касается оси x.',
+  'В неравенствах не забывай менять знак: умножил обе части на −1 — переверни < на >.',
+  'Сокращай дробь до подстановки чисел — так меньше вычислительных ошибок.',
+  'В системе разделяй уравнения знаком «;» — Allator найдёт общий корень сам.',
+  'Интеграл от степени: увеличь показатель на 1 и раздели на новый показатель. Не забудь + C.',
+  'Проверка Виета быстрее пересчёта: сумма корней = −b/a, произведение = c/a.',
+  'Строй график — корни уравнения там, где кривая пересекает ось x. Наглядно и надёжно.',
+  'Не помнишь формулу? Набери её прямо в Allator и сравни с ответом — лучший способ запомнить.'
+];
+(function(){
+  const dayKey=new Date().toISOString().slice(0,10);
+  let hash=0;
+  for(const c of dayKey)hash=(hash*31+c.charCodeAt(0))>>>0;
+  document.getElementById('tipText').textContent=TIPS[hash%TIPS.length];
+})();
+/* ===== СТАТИСТИКА ===== */
+const STAT_KEY='allator-stats';
+let stats={total:0,byType:{},streak:0,lastDay:'',bestSeries:0};
+try{const s=JSON.parse(localStorage.getItem(STAT_KEY)||'null');if(s&&typeof s.total==='number')stats=s}catch(e){}
+function saveStats(){try{localStorage.setItem(STAT_KEY,JSON.stringify(stats))}catch(e){}}
+function renderStats(){
+  document.getElementById('stTotal').textContent=stats.total;
+  document.getElementById('stStreak').textContent=stats.streak||0;
+  document.getElementById('stBest').textContent=stats.bestSeries||0;
+  const fav=Object.entries(stats.byType).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('stFav').textContent=fav?fav[0]:'—';
+}
+function bumpStats(type){
+  stats.total++;
+  stats.byType[type]=(stats.byType[type]||0)+1;
+  const today=new Date().toISOString().slice(0,10);
+  if(stats.lastDay!==today){
+    const yesterday=new Date(Date.now()-864e5).toISOString().slice(0,10);
+    stats.streak=(stats.lastDay===yesterday)?(stats.streak||0)+1:1;
+    stats.lastDay=today;
+  }
+  saveStats();renderStats();
+}
+renderStats();
+/* ===== ТРЕНАЖЁР ===== */
+const trEq=document.getElementById('trEq');
+const trAns=document.getElementById('trAns');
+const trFeed=document.getElementById('trFeed');
+const trSeries=document.getElementById('trSeries');
+const trBest=document.getElementById('trBest');
+let trainerMode='linear';
+let curTask=null;
+let series=0;
+function rndInt(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function genLinear(){
+  for(;;){
+    const x=rndInt(-9,9);
+    if(x===0)continue;
+    const a=rndInt(1,9)*(Math.random()<.5?-1:1);
+    const b=rndInt(-15,15);
+    const c=a*x+b;
+    const bTxt=(b===0)?'':(b<0?' − '+Math.abs(b):' + '+b);
+    return{eq:a+'x'+bTxt+' = '+c,ans:[x]};
+  }
+}
+function genQuad(){
+  for(;;){
+    const p=rndInt(-7,7),q=rndInt(-7,7);
+    if(p===q)continue;
+    const b=-(p+q),c=p*q;
+    let s='x²';
+    if(b===1)s+=' + x';
+    else if(b===-1)s+=' − x';
+    else if(b!==0)s+=(b<0?' − ':' + ')+Math.abs(b)+'x';
+    if(c!==0)s+=(c<0?' − ':' + ')+Math.abs(c);
+    return{eq:s+' = 0',ans:[Math.min(p,q),Math.max(p,q)]};
+  }
+}
+function genTask(){
+  const mode=trainerMode==='mix'?(Math.random()<.5?'linear':'quad'):trainerMode;
+  const t=mode==='linear'?genLinear():genQuad();
+  curTask=t;
+  trEq.textContent=t.eq;
+  trAns.value='';
+  trFeed.textContent='';
+  trFeed.className='t-feed';
+}
+function checkTrainer(){
+  if(!curTask){genTask();return}
+  const parts=trAns.value.replace(/,/g,'.').split(/[;\s]+/).map(s=>s.trim()).filter(Boolean);
+  if(!parts.length){trFeed.textContent='Введи ответ — и проверим';trFeed.className='t-feed bad';return}
+  const vals=parts.map(Number);
+  if(vals.some(v=>isNaN(v))){trFeed.textContent='Ответ должен быть числом (для двух корней: 2; 3)';trFeed.className='t-feed bad';return}
+  const exp=curTask.ans;
+  const ok=vals.length===exp.length&&exp.every(e=>vals.some(v=>Math.abs(v-e)<1e-6));
+  if(ok){
+    series++;
+    if(series>stats.bestSeries){stats.bestSeries=series;saveStats();trBest.textContent=stats.bestSeries}
+    trSeries.textContent=series;
+    trFeed.textContent='✅ Верно! Серия: '+series+(series>=5?' — огонь!':'');
+    trFeed.className='t-feed ok';
+    setTimeout(genTask,900);
+  }else{
+    series=0;
+    trSeries.textContent=0;
+    trFeed.textContent='❌ Не то. Правильный ответ: '+exp.map(x=>fmt(x)).join(' и ');
+    trFeed.className='t-feed bad';
+  }
+}
+document.querySelectorAll('.t-opt').forEach(b=>{
+  b.addEventListener('click',()=>{
+    trainerMode=b.dataset.gen;
+    document.querySelectorAll('.t-opt').forEach(x=>x.classList.toggle('active',x===b));
+    genTask();
+  });
+});
+document.getElementById('trCheck').onclick=checkTrainer;
+document.getElementById('trNew').onclick=()=>{series=0;trSeries.textContent=0;genTask()};
+trAns.addEventListener('keydown',e=>{if(e.key==='Enter')checkTrainer()});
+trBest.textContent=stats.bestSeries||0;
+genTask();
+/* ===== КОНВЕРТЕР ВЕЛИЧИН ===== */
+const CONV={
+  'Длина':{units:[['мм',0.001],['см',0.01],['м',1],['км',1000]]},
+  'Масса':{units:[['г',0.001],['кг',1],['т',1000]]},
+  'Время':{units:[['сек',1],['мин',60],['час',3600]]},
+  'Температура':{units:[['°C',1],['°F',1],['K',1]],special:true}
+};
+const convCat=document.getElementById('convCat');
+const convFrom=document.getElementById('convFrom');
+const convTo=document.getElementById('convTo');
+const convVal=document.getElementById('convVal');
+const convRes=document.getElementById('convRes');
+function fillUnits(){
+  const cat=CONV[convCat.value];
+  convFrom.innerHTML='';
+  convTo.innerHTML='';
+  cat.units.forEach(([name])=>{
+    convFrom.add(new Option(name,name));
+    convTo.add(new Option(name,name));
+  });
+  convTo.selectedIndex=Math.min(1,convTo.options.length-1);
+  convConvert();
+}
+function tempToC(v,u){return u==='°C'?v:u==='°F'?(v-32)*5/9:v-273.15}
+function cToTemp(c,u){return u==='°C'?c:u==='°F'?c*9/5+32:c+273.15}
+function convConvert(){
+  const cat=CONV[convCat.value];
+  const v=parseFloat(convVal.value.replace(',','.'));
+  if(isNaN(v)){convRes.textContent='—';return}
+  let out;
+  if(cat.special){
+    out=cToTemp(tempToC(v,convFrom.value),convTo.value);
+  }else{
+    const k=cat.units.find(u=>u[0]===convFrom.value)[1];
+    const kk=cat.units.find(u=>u[0]===convTo.value)[1];
+    out=v*k/kk;
+  }
+  convRes.textContent=fmt(+out.toPrecision(8))+' '+convTo.value;
+}
+convCat.addEventListener('change',fillUnits);
+convFrom.addEventListener('change',convConvert);
+convTo.addEventListener('change',convConvert);
+convVal.addEventListener('input',convConvert);
+fillUnits();
 const menuBtn=document.getElementById('menuBtn');
 const menu=document.getElementById('menu');
 menuBtn.addEventListener('click',e=>{
@@ -870,7 +1191,6 @@ document.getElementById('resetColors').onclick=()=>{
 };
 let currentTheme=localStorage.getItem('solver-theme');
 if(!currentTheme){
-  /* темы не выбрана вручную — берём системную */
   currentTheme=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
 }
 document.documentElement.setAttribute('data-theme',currentTheme);
