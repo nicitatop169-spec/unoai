@@ -64,11 +64,15 @@ button.solve:active{transform:scale(.97)}
 .result{margin-top:22px;background:var(--result-bg);border-radius:14px;padding:16px;display:none;line-height:1.7;color:var(--text-main);font-size:15px;overflow-x:auto;animation:appear .35s ease both}
 .result .steps div{margin:4px 0}
 .result .answer{margin-top:10px;padding-top:10px;border-top:1px dashed var(--divider);font-size:19px;font-weight:700;color:var(--accent);word-break:break-word}
-.history{margin-top:14px;background:var(--result-bg);border-radius:14px;padding:12px 14px;display:none;animation:appear .3s ease both}
-.hist-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.hist-clear{border:none;background:var(--key-del-bg);color:var(--key-del-text);border-radius:8px;padding:5px 12px;font-size:11px;font-weight:600;cursor:pointer;flex-shrink:0}
+.copy-btn{margin-top:12px;padding:8px 16px;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
+.copy-btn:hover{background:var(--accent);color:#fff}
 .hist-item{display:flex;align-items:center;padding:9px 10px;border-radius:10px;cursor:pointer;font-family:'Consolas',monospace;font-size:14px;color:var(--text-main);transition:.15s;word-break:break-all}
 .hist-item:hover{background:var(--key-bg)}
+.hist-empty{padding:14px;color:var(--text-soft);font-size:14px;text-align:center}
+.hist-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.hist-clear{border:none;background:var(--key-del-bg);color:var(--key-del-text);border-radius:8px;padding:5px 12px;font-size:11px;font-weight:600;cursor:pointer;flex-shrink:0}
+.toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,20px);opacity:0;background:var(--accent-dark);color:#fff;padding:10px 20px;border-radius:999px;font-size:14px;font-weight:600;pointer-events:none;transition:.3s;z-index:200;box-shadow:var(--shadow)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 canvas{margin-top:18px;width:100%;height:260px;border-radius:14px;background:var(--chart-bg);display:none;animation:appear .35s ease both}
 .footer{margin-top:20px;text-align:center;font-size:12px;color:var(--text-soft)}
 .overlay{position:fixed;inset:0;background:rgba(15,12,41,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;justify-content:center;align-items:center;z-index:100;padding:14px}
@@ -93,17 +97,17 @@ canvas{margin-top:18px;width:100%;height:260px;border-radius:14px;background:var
 .key.fn,.key.del,
 .ckey.op,.ckey.clr,.ckey.eq,
 button.solve,.menu-item,.menu-btn,
-.custom-btn,.theme-btn,.hist-clear{
+.custom-btn,.theme-btn,.hist-clear,.copy-btn{
   transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s ease,background .25s ease,color .25s ease;
   animation:pop-in .45s cubic-bezier(.34,1.56,.64,1) both;
 }
 @keyframes pop-in{from{opacity:0;transform:translateY(10px) scale(.85)}to{opacity:1;transform:translateY(0) scale(1)}}
 .key.fn:hover,.ckey.op:hover,.ckey.clr:hover,
 button.solve:hover,.menu-item:hover,.menu-btn:hover,
-.custom-btn:hover,.theme-btn:hover,.hist-clear:hover{transform:translateY(-2px) scale(1.06);box-shadow:var(--glow)}
+.custom-btn:hover,.theme-btn:hover,.hist-clear:hover,.copy-btn:hover{transform:translateY(-2px) scale(1.06);box-shadow:var(--glow)}
 .key.fn:active,.ckey.op:active,.ckey.clr:active,
 button.solve:active,.menu-item:active,.menu-btn:active,
-.custom-btn:active,.theme-btn:active,.hist-clear:active{transform:scale(.92);box-shadow:none}
+.custom-btn:active,.theme-btn:active,.hist-clear:active,.copy-btn:active{transform:scale(.92);box-shadow:none}
 .key.fn:nth-of-type(1){animation-delay:.02s}
 .key.fn:nth-of-type(2){animation-delay:.05s}
 .key.fn:nth-of-type(3){animation-delay:.08s}
@@ -139,10 +143,11 @@ button.solve:active,.menu-item:active,.menu-btn:active,
         <button class="menu-item" data-open="chem"><span class="ico">⚗️</span>Химический калькулятор</button>
         <div class="menu-sep"></div>
         <div class="menu-label">Настройки</div>
+        <button class="menu-item" data-open="hist"><span class="ico">🕓</span>История вычислений</button>
         <button class="menu-item" data-open="ai"><span class="ico">🤖</span>Спросить у ИИ-ассистента</button>
       </div>
     </div>
-    <p class="subtitle">∫, Σ, ∏, lim, d/dx, ∞ — уравнения, неравенства, системы через ;</p>
+    <p class="subtitle">∫, Σ, ∏, lim, d/dx, ∛, ⁿ√ — уравнения, неравенства, системы через ;</p>
 
     <div class="panel" id="panel">
       <div class="panel-title">Фон — 10 вариантов</div>
@@ -162,21 +167,18 @@ button.solve:active,.menu-item:active,.menu-btn:active,
       <button class="key" data-ins="4">4</button><button class="key" data-ins="5">5</button><button class="key" data-ins="6">6</button><button class="key" data-ins="×">×</button><button class="key" data-ins=")">)</button><button class="key" data-ins="=">=</button>
       <button class="key" data-ins="1">1</button><button class="key" data-ins="2">2</button><button class="key" data-ins="3">3</button><button class="key" data-ins="−">−</button><button class="key" data-ins="^">x^</button><button class="key" data-ins="x">x</button>
       <button class="key" data-ins="0">0</button><button class="key" data-ins=",">,</button><button class="key" data-ins="+">+</button><button class="key fn" data-ins="√(">√</button><button class="key fn" data-ins="sin(">sin</button><button class="key fn" data-ins="cos(">cos</button>
-      <button class="key fn" data-ins="tg(">tg</button><button class="key fn" data-ins="π">π</button><button class="key fn" data-ins="ln(">ln</button><button class="key fn" data-ins="log(">log</button><button class="key fn" data-ins="abs(">|a|</button><button class="key fn" data-clear="1">Очистить</button>
+      <button class="key fn" data-ins="tg(">tg</button><button class="key fn" data-ins="π">π</button><button class="key fn" data-ins="ln(">ln</button><button class="key fn" data-ins="log(">log</button><button class="key fn" data-ins="abs(">|a|</button><button class="key fn" data-ins="∛(">∛</button>
       <button class="key fn" data-ins=";">;</button><button class="key fn" data-ins="<">&lt;</button><button class="key fn" data-ins=">">&gt;</button><button class="key fn" data-ins="≤">≤</button><button class="key fn" data-ins="≥">≥</button><button class="key fn" data-ins="^2">x²</button>
       <button class="key fn" data-ins="∫(">∫</button><button class="key fn" data-ins="Σ(">Σ</button><button class="key fn" data-ins="∏(">∏</button><button class="key fn" data-ins="∞">∞</button><button class="key fn" data-ins="D(">d/dx</button><button class="key fn" data-ins="lim(">lim</button>
+      <button class="key fn" data-ins="ⁿ√(">ⁿ√</button><button class="key fn" data-ins="e">e</button><button class="key fn" data-ins="!">n!</button><button class="key fn" data-ins="Ans">Ans</button><button class="key fn" data-clear="1" style="grid-column:span 2">Очистить</button>
     </div>
 
     <div class="examples">
-      <button class="ex">x^2 - 5x + 6 = 0</button><button class="ex">x^2 - 4 > 0</button><button class="ex">2x + 3 = 5; x^2 = 9</button><button class="ex">Σ(k; 1; 3; k*x) = 6</button><button class="ex">∫(0; 2; x) = x^2 - 2</button><button class="ex">D(x^3; 2) = 12</button><button class="ex">lim(sin(x)/x; 0) = 1</button>
+      <button class="ex">x^2 - 5x + 6 = 0</button><button class="ex">x^2 - 4 > 0</button><button class="ex">2x + 3 = 5; x^2 = 9</button><button class="ex">Σ(k; 1; 3; k*x) = 6</button><button class="ex">∫(0; 2; x) = x^2 - 2</button><button class="ex">D(x^3; 2) = 12</button><button class="ex">lim(sin(x)/x; 0) = 1</button><button class="ex">∛(x) = 2</button><button class="ex">ⁿ√(3; x) = 2</button>
     </div>
 
     <div class="error" id="err"></div>
     <div class="result" id="result"></div>
-    <div class="history" id="historyBox">
-      <div class="hist-head"><div class="panel-title" style="margin:0">История вычислений</div><button class="hist-clear" id="histClear">Очистить</button></div>
-      <div id="histList"></div>
-    </div>
     <canvas id="chart" width="540" height="300"></canvas>
 
     <div class="footer">Сайт создали: giver | uno</div>
@@ -192,11 +194,12 @@ button.solve:active,.menu-item:active,.menu-btn:active,
         <button class="ckey clr" data-cins="C">C</button><button class="ckey" data-cins="(">(</button><button class="ckey" data-cins=")">)</button><button class="ckey" data-cins="%">%</button><button class="ckey op" data-cdel="1">⌫</button>
         <button class="ckey op" data-cins="sin(">sin</button><button class="ckey op" data-cins="cos(">cos</button><button class="ckey op" data-cins="tg(">tg</button><button class="ckey op" data-cins="π">π</button><button class="ckey op" data-cins="^">^</button>
         <button class="ckey op" data-cins="sin⁻¹(">sin⁻¹</button><button class="ckey op" data-cins="cos⁻¹(">cos⁻¹</button><button class="ckey op" data-cins="tan⁻¹(">tan⁻¹</button><button class="ckey op" data-cins="e">e</button><button class="ckey op" data-cins="!">n!</button>
-        <button class="ckey op" data-cins="√(">√</button><button class="ckey op" data-cins="x²">x²</button><button class="ckey op" data-cins="ln(">ln</button><button class="ckey op" data-cins="log(">log</button><button class="ckey op" data-cins="e^(">e^x</button>
-        <button class="ckey op" data-cins="∫(">∫</button><button class="ckey op" data-cins="Σ(">Σ</button><button class="ckey op" data-cins="∏(">∏</button><button class="ckey op" data-cins="∞">∞</button><button class="ckey op" data-cins="D(">d/dx</button>
-        <button class="ckey" data-cins="7">7</button><button class="ckey" data-cins="8">8</button><button class="ckey" data-cins="9">9</button><button class="ckey op" data-cins="÷">÷</button><button class="ckey op" data-cins="abs(">|a|</button>
-        <button class="ckey" data-cins="4">4</button><button class="ckey" data-cins="5">5</button><button class="ckey" data-cins="6">6</button><button class="ckey op" data-cins="×">×</button><button class="ckey op" data-cins="Ans">Ans</button>
-        <button class="ckey" data-cins="1">1</button><button class="ckey" data-cins="2">2</button><button class="ckey" data-cins="3">3</button><button class="ckey op" data-cins="−">−</button><button class="ckey op" data-cins="sinh(">sh</button>
+        <button class="ckey op" data-cins="√(">√</button><button class="ckey op" data-cins="∛(">∛</button><button class="ckey op" data-cins="ⁿ√(">ⁿ√</button><button class="ckey op" data-cins="x²">x²</button><button class="ckey op" data-cins="ln(">ln</button>
+        <button class="ckey op" data-cins="log(">log</button><button class="ckey op" data-cins="e^(">e^x</button><button class="ckey op" data-cins="∫(">∫</button><button class="ckey op" data-cins="Σ(">Σ</button><button class="ckey op" data-cins="∏(">∏</button>
+        <button class="ckey op" data-cins="∞">∞</button><button class="ckey op" data-cins="D(">d/dx</button><button class="ckey op" data-cins="lim(">lim</button><button class="ckey op" data-cins="abs(">|a|</button><button class="ckey op" data-cins="Ans">Ans</button>
+        <button class="ckey" data-cins="7">7</button><button class="ckey" data-cins="8">8</button><button class="ckey" data-cins="9">9</button><button class="ckey op" data-cins="÷">÷</button><button class="ckey op" data-cins="sinh(">sh</button>
+        <button class="ckey" data-cins="4">4</button><button class="ckey" data-cins="5">5</button><button class="ckey" data-cins="6">6</button><button class="ckey op" data-cins="×">×</button>
+        <button class="ckey" data-cins="1">1</button><button class="ckey" data-cins="2">2</button><button class="ckey" data-cins="3">3</button><button class="ckey op" data-cins="−">−</button>
         <button class="ckey" data-cins="0">0</button><button class="ckey" data-cins=",">,</button><button class="ckey op" data-cins="+">+</button><button class="ckey eq" data-ceq="1">=</button>
       </div>
     </div>
@@ -213,9 +216,25 @@ button.solve:active,.menu-item:active,.menu-btn:active,
     </div>
   </div>
 
+  <!-- ИСТОРИЯ ВЫЧИСЛЕНИЙ -->
+  <div class="overlay" id="histOverlay">
+    <div class="modal">
+      <div class="m-head"><span>🕓 История вычислений</span><button class="m-close" id="histClose">✕</button></div>
+      <div class="hist-head">
+        <div class="panel-title" style="margin:0">Последние 100 запросов</div>
+        <button class="hist-clear" id="histClear">Очистить</button>
+      </div>
+      <div id="histList"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
 <script>
 function tokenize(s){
-  s=s.replace(/√/g,'sqrt')
+  s=s.replace(/ⁿ√/g,'nroot')
+     .replace(/√/g,'sqrt')
+     .replace(/∛/g,'cbrt')
      .replace(/·|×/g,'*')
      .replace(/÷/g,'/')
      .replace(/−/g,'-')
@@ -241,7 +260,7 @@ function tokenize(s){
   }
   return t;
 }
-const FUNCS=['sin','cos','tan','tg','sqrt','ln','log','abs','exp','asin','acos','atan','sinh','cosh','tanh'];
+const FUNCS=['sin','cos','tan','tg','sqrt','cbrt','ln','log','abs','exp','asin','acos','atan','sinh','cosh','tanh'];
 const CONSTS={pi:Math.PI,e:Math.E};
 function factorial(n){if(n<0||!Number.isInteger(n))throw new Error('факториал только для целых неотрицательных');if(n>170)return Infinity;let r=1;for(let i=2;i<=n;i++)r*=i;return r}
 function parse(tokens){
@@ -259,16 +278,6 @@ function parse(tokens){
     if(p&&p.t==='%'){next();n={t:'op',op:'/',l:n,r:{t:'num',v:100}};continue}
     break}return n}
   function parsePower(){const b=parsePrimary();if(peek()&&peek().t==='^'){next();return{t:'op',op:'^',l:b,r:parseUnary()}}return b}
-  function parseTwoArgs(label){
-    if(!peek()||peek().t!=='(')throw new Error('после '+label+' нужна открывающая скобка (');
-    next();
-    const f=parseExpr();
-    expectSemi();
-    const x0=parseExpr();
-    if(!peek()||peek().t!==')')throw new Error('не закрыта скобка');
-    next();
-    return [f,x0];
-  }
   function parsePrimary(){
     const p=next();if(!p)throw new Error('выражение обрывается');
     if(p.t==='num')return{t:'num',v:p.v};
@@ -299,8 +308,20 @@ function parse(tokens){
       if(p.v==='x')return{t:'x'};
       if(CONSTS[p.v]!==undefined)return{t:'num',v:CONSTS[p.v]};
       if(p.v==='d'||p.v==='lim'){
-        const [f,x0]=parseTwoArgs(p.v==='d'?'d/dx':'lim');
+        if(!peek()||peek().t!=='(')throw new Error('после '+p.v+' нужна скобка');
+        next();
+        const f=parseExpr();expectSemi();
+        const x0=parseExpr();
+        if(!peek()||peek().t!==')')throw new Error('не закрыта скобка');next();
         return{t:p.v==='d'?'deriv':'lim',f,x0};
+      }
+      if(p.v==='nroot'){
+        if(!peek()||peek().t!=='(')throw new Error('после ⁿ√ нужна скобка: ⁿ√(степень; число)');
+        next();
+        const n=parseExpr();expectSemi();
+        const xv=parseExpr();
+        if(!peek()||peek().t!==')')throw new Error('не закрыта скобка');next();
+        return{t:'fn2',name:'nroot',args:[n,xv]};
       }
       if(FUNCS.includes(p.v)){let arg;
         if(peek()&&peek().t==='('){next();arg=parseExpr();if(!peek()||peek().t!==')')throw new Error('не закрыта скобка');next()}
@@ -312,7 +333,7 @@ function parse(tokens){
   }
   const node=parseExpr();
   if(pos<tokens.length){
-    if(tokens[pos].t===';')throw new Error('«;» можно использовать только внутри ∫, Σ, ∏, lim и d/dx');
+    if(tokens[pos].t===';')throw new Error('«;» можно использовать только внутри ∫, Σ, ∏, lim, d/dx и ⁿ√');
     throw new Error('лишние символы в конце');
   }
   return node;
@@ -334,8 +355,22 @@ function evalNode(node,env){
         case'asin':return Math.asin(a);case'acos':return Math.acos(a);case'atan':return Math.atan(a);
         case'sinh':return Math.sinh(a);case'cosh':return Math.cosh(a);case'tanh':return Math.tanh(a);
         case'sqrt':return a<0?NaN:Math.sqrt(a);
+        case'cbrt':return Math.cbrt(a);
         case'ln':return a<=0?NaN:Math.log(a);case'log':return a<=0?NaN:Math.log10(a);
         case'abs':return Math.abs(a);case'exp':return Math.exp(a);case'fact':return factorial(a)}}
+    case'fn2':{
+      const n=evalNode(node.args[0],env),xv=evalNode(node.args[1],env);
+      switch(node.name){
+        case'nroot':{
+          if(n===0)return NaN;
+          if(xv<0){
+            if(Number.isInteger(n)&&Math.abs(n)%2===1)return -Math.pow(-xv,1/n);
+            return NaN;
+          }
+          return Math.pow(xv,1/n);
+        }
+      }
+    }
     case'int':return integrate(node,env);
     case'sum':case'prod':return sumProd(node,env);
     case'deriv':return derivative(node,env);
@@ -348,21 +383,19 @@ function integrate(node,env){
   const fx=t=>evalNode(node.body,{...env,x:t});
   const simpson=(lo,hi,n)=>{
     if(lo===hi)return 0;
-    const h=(hi-lo)/n;let s=0;
-    for(let i=0;i<=n;i++){
-      const v=fx(lo+i*h);
-      if(!isFinite(v))throw new Error('∫: функция не определена где-то на отрезке (например, ln от отрицательного числа)');
-      s+=(i===0||i===n)?1:(i%2?4:2);
-      s-=(i===0||i===n)?0:0;
-      s=s; // накопитель ниже
-    }
-    // пересчёт корректно:
+    const h=(hi-lo)/n;
     let sum=0;
     for(let i=0;i<=n;i++){
       const v=fx(lo+i*h);
-      sum+=(i===0||i===n)?1:(i%2?4:2)*v;
+      if(!isFinite(v))throw new Error('∫: функция не определена где-то на отрезке (например, ln от отрицательного числа)');
+      sum+=(i===0||i===n)?1:(i%2?4:2);
     }
-    return sum*h/3;
+    let total=0;
+    for(let i=0;i<=n;i++){
+      const v=fx(lo+i*h);
+      total+=(i===0||i===n)?v:(i%2?4:2)*v;
+    }
+    return total*h/3;
   };
   if(Number.isFinite(a)&&Number.isFinite(b)){
     return simpson(Math.min(a,b),Math.max(a,b),2000)*(a<=b?1:-1);
@@ -385,7 +418,6 @@ function integrate(node,env){
       prev=I;L*=2;
     }
   }
-  // обе границы бесконечные: разбиваем на (−∞;0) и (0;+∞)
   const right=integrate({a:{t:'num',v:0},b:{t:'num',v:Infinity},body:node.body},env);
   const left=integrate({a:{t:'num',v:-Infinity},b:{t:'num',v:0},body:node.body},env);
   return left+right;
@@ -426,6 +458,7 @@ function hasX(n){
   if(n.t==='var')return n.name==='x';
   if(n.t==='op')return hasX(n.l)||hasX(n.r);
   if(n.t==='fn')return hasX(n.arg);
+  if(n.t==='fn2')return n.args.some(hasX);
   if(n.t==='int')return hasX(n.a)||hasX(n.b)||hasX(n.body);
   if(n.t==='sum'||n.t==='prod')return hasX(n.a)||hasX(n.b)||hasX(n.body);
   if(n.t==='deriv'||n.t==='lim')return hasX(n.f)||hasX(n.x0);
@@ -435,6 +468,7 @@ function toPoly(n,maxDeg){
   if(n.t==='num')return[n.v];
   if(n.t==='x')return[0,1];
   if(n.t==='fn')return null;
+  if(n.t==='fn2')return null;
   if(n.t==='op'){
     const L=toPoly(n.l,maxDeg),R=toPoly(n.r,maxDeg);
     if(!L||!R)return null;
@@ -536,7 +570,7 @@ function solveEq(L,R){
       else{steps.push('Уравнение степени '+deg);answer='Действительных корней не найдено'}
     }
   }else{
-    steps.push('Уравнение с функциями (∫, Σ, ∏, lim...) — решаем численно');
+    steps.push('Уравнение с функциями (∫, Σ, ∏, lim, ⁿ√...) — решаем численно');
     roots=findRoots(f);
     if(roots.length){answer='x ≈ '+roots.map(r=>(+r.toFixed(6)).toString()).join(',  ');steps.push('Найдено корней: '+roots.length+' (в диапазоне поиска)')}
     else answer='Действительных корней не найдено (возможно, их нет или они далеко)';
@@ -646,7 +680,7 @@ function solveOne(str){
   return solveEq(L,R);
 }
 /* Разделяем системные уравнения только по «верхним» точкам с запятой,
-   не задевая «;» внутри ∫(a; b; ...) и Σ(k; a; b; ...) */
+   не задевая «;» внутри ∫(a; b; ...), Σ(k; a; b; ...) и ⁿ√(n; x) */
 function splitTopLevel(str){
   const parts=[];let depth=0,cur='';
   for(const ch of str){
@@ -664,29 +698,60 @@ function solve(){
   try{
     const chunks=splitTopLevel(raw);
     const res=chunks.length>1?solveSystem(chunks):solveOne(raw);
-    result.innerHTML='<div class="steps">'+res.steps.map(s=>'<div>'+s+'</div>').join('')+'</div><div class="answer">'+res.answer+'</div>';
+    result.innerHTML='<div class="steps">'+res.steps.map(s=>'<div>'+s+'</div>').join('')+'</div><div class="answer">'+res.answer+'</div><button class="copy-btn" id="copyBtn">📋 Скопировать ответ</button>';
+    document.getElementById('copyBtn').onclick=()=>copyText(res.answer);
     result.style.display='block';
     addHistory(raw);
     drawPlot(res.f,res.roots||[]);
   }catch(e){err.textContent='Не получилось разобрать: '+e.message;err.style.display='block'}
 }
-/* ===== История вычислений ===== */
+/* ===== Копирование ответа + подсказка ===== */
+let toastTimer=null;
+function showToast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),1600);
+}
+function copyText(t){
+  const done=()=>showToast('Скопировано ✅');
+  const fail=()=>showToast('Не получилось скопировать');
+  const fallback=()=>{
+    try{
+      const ta=document.createElement('textarea');
+      ta.value=t;ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);done();
+    }catch(e){fail()}
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(done).catch(fallback);
+  }else fallback();
+}
+/* ===== История вычислений: максимум 100, новые сверху ===== */
 const HIST_KEY='allator-history';
+const HIST_MAX=100;
 let history=[];
 try{history=JSON.parse(localStorage.getItem(HIST_KEY)||'[]')}catch(e){history=[]}
 function renderHistory(){
-  const box=document.getElementById('historyBox');
   const list=document.getElementById('histList');
-  if(!history.length){box.style.display='none';return}
-  box.style.display='block';
   list.innerHTML='';
+  if(!history.length){
+    list.innerHTML='<div class="hist-empty">История пуста — реши что-нибудь, и здесь появятся запросы</div>';
+    return;
+  }
   history.forEach(h=>{
     const d=document.createElement('div');
     d.className='hist-item';
     const sp=document.createElement('span');
     sp.textContent=h;
     d.appendChild(sp);
-    d.onclick=()=>{eqInput.value=h;solve();window.scrollTo({top:0,behavior:'smooth'})};
+    d.onclick=()=>{
+      histOverlay.classList.remove('open');
+      eqInput.value=h;solve();
+      window.scrollTo({top:0,behavior:'smooth'});
+    };
     list.appendChild(d);
   });
 }
@@ -694,7 +759,7 @@ function addHistory(text){
   if(history[0]===text)return;
   history=history.filter(h=>h!==text);
   history.unshift(text);
-  if(history.length>30)history.length=30;
+  if(history.length>HIST_MAX)history.length=HIST_MAX;
   try{localStorage.setItem(HIST_KEY,JSON.stringify(history))}catch(e){}
   renderHistory();
 }
@@ -702,7 +767,6 @@ document.getElementById('histClear').onclick=()=>{
   history=[];try{localStorage.removeItem(HIST_KEY)}catch(e){}
   renderHistory();
 };
-renderHistory();
 btn.onclick=solve;
 eqInput.addEventListener('keydown',e=>{if(e.key==='Enter')solve()});
 document.querySelectorAll('.key[data-ins]').forEach(k=>{
@@ -742,14 +806,17 @@ document.querySelectorAll('.menu-item[data-open]').forEach(item=>{
     menuBtn.classList.remove('active');
     if(what==='calc'){calcOverlay.classList.add('open');calcDisplay.focus()}
     else if(what==='chem'){chemOverlay.classList.add('open');chemInput.focus()}
+    else if(what==='hist'){histOverlay.classList.add('open');renderHistory()}
     else if(what==='ai'){window.open('https://alice.yandex.ru/','_blank')}
     else if(what==='allator'){
       calcOverlay.classList.remove('open');
       chemOverlay.classList.remove('open');
+      histOverlay.classList.remove('open');
       window.scrollTo({top:0,behavior:'smooth'});
     }
   });
 });
+/* ===== Тема: сохранённая > системная ===== */
 const themesBox=document.getElementById('themes');
 const customBtn=document.getElementById('customBtn');
 const panel=document.getElementById('panel');
@@ -801,7 +868,11 @@ document.getElementById('resetColors').onclick=()=>{
   document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('active'));
   scheduleChartRedraw();
 };
-let currentTheme=localStorage.getItem('solver-theme')||'light';
+let currentTheme=localStorage.getItem('solver-theme');
+if(!currentTheme){
+  /* темы не выбрана вручную — берём системную */
+  currentTheme=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+}
 document.documentElement.setAttribute('data-theme',currentTheme);
 themesBox.querySelectorAll('.theme-btn').forEach(b=>b.classList.toggle('active',b.dataset.theme===currentTheme));
 themesBox.querySelectorAll('.theme-btn').forEach(b=>{
@@ -937,6 +1008,10 @@ function chemCalc(){
 }
 chemInput.addEventListener('keydown',e=>{if(e.key==='Enter')chemCalc()});
 chemInput.addEventListener('input',chemCalc);
+const histOverlay=document.getElementById('histOverlay');
+const histClose=document.getElementById('histClose');
+histClose.addEventListener('click',()=>histOverlay.classList.remove('open'));
+histOverlay.addEventListener('click',e=>{if(e.target===histOverlay)histOverlay.classList.remove('open')});
 let gridCol='#eeeafc',axisCol='#c8c4e8',curveCol='#667eea',rootCol='#e17055';
 let lastF=null,lastRoots=[];
 function scheduleChartRedraw(){if(lastF)setTimeout(()=>drawPlot(lastF,lastRoots),60)}
