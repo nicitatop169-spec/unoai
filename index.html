@@ -4,18 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#667eea">
-<title>Allator — решатель уравнений</title>
+<title>Арифметический калькулятор</title>
 <style>
-:root{--bg-grad-1:#667eea;--bg-grad-2:#764ba2;--card-bg:rgba(255,255,255,0.92);--text-main:#2d2a4a;--text-soft:#7a7699;--accent:#667eea;--accent-dark:#4a3f8f;--input-border:#e0ddef;--input-bg:#fff;--result-bg:#f8f7ff;--key-bg:#f0eefc;--key-bg-active:#667eea;--key-fn-bg:#e8f4fd;--key-fn-text:#2b7bc0;--key-del-bg:#fdecea;--key-del-text:#d63031;--err-bg:#fdecea;--err-text:#d63031;--ok-text:#1e9e5a;--grid-line:#eeeafc;--axis-line:#c8c4e8;--chart-bg:#fdfdff;--root-dot:#e17055;--divider:#d5d0f0;--shadow:0 20px 60px rgba(30,20,80,0.35);--glow:0 0 30px rgba(102,126,234,0.4)}
-[data-theme="dark"]{--card-bg:rgba(30,28,52,0.92);--text-main:#eceaff;--text-soft:#9a94c4;--accent:#8b93ff;--accent-dark:#b3b8ff;--input-border:#3d3968;--input-bg:#262347;--result-bg:#262347;--key-bg:#34305e;--key-bg-active:#667eea;--key-fn-bg:#2a3f5e;--key-fn-text:#7fc3ff;--key-del-bg:#4e2a35;--key-del-text:#ff8a94;--err-bg:#4e2a35;--err-text:#ff8a94;--ok-text:#5ce08f;--grid-line:#2e2a52;--axis-line:#4a4578;--chart-bg:#221f40;--root-dot:#ff8a5c;--divider:#3d3968;--shadow:0 20px 60px rgba(0,0,0,0.6);--glow:0 0 40px rgba(102,126,234,0.25)}
-[data-theme="midnight"]{--bg-grad-1:#0f0c29;--bg-grad-2:#302b63;--card-bg:rgba(28,25,58,0.85);--text-main:#eae8ff;--text-soft:#8f8ab8;--accent:#a78bfa;--accent-dark:#c4b5fd;--input-border:#3f3a70;--input-bg:#262250;--result-bg:#262250;--key-bg:#332e63;--key-bg-active:#a78bfa;--key-fn-bg:#2c3e63;--key-fn-text:#7dd3fc;--key-del-bg:#522a3e;--key-del-text:#fb7185;--err-bg:#522a3e;--err-text:#fb7185;--ok-text:#6ee7a0;--grid-line:#2d2856;--axis-line:#4c468a;--chart-bg:#211d48;--root-dot:#fb923c;--divider:#3f3a70;--shadow:0 20px 60px rgba(0,0,0,0.65);--glow:0 0 45px rgba(167,139,250,0.3)}
+:root{--bg-grad-1:#667eea;--bg-grad-2:#764ba2;--card-bg:rgba(255,255,255,0.95);--text-main:#2d2a4a;--text-soft:#7a7699;--accent:#667eea;--accent-dark:#4a3f8f;--input-border:#e0ddef;--input-bg:#fff;--result-bg:#f8f7ff;--key-bg:#f0eefc;--key-bg-active:#667eea;--key-fn-bg:#e8f4fd;--key-fn-text:#2b7bc0;--key-del-bg:#fdecea;--key-del-text:#d63031;--err-bg:#fdecea;--err-text:#d63031;--ok-text:#1e9e5a;--grid-line:#eeeafc;--axis-line:#c8c4e8;--chart-bg:#fdfdff;--root-dot:#e17055;--divider:#d5d0f0;--shadow:0 20px 60px rgba(30,20,80,0.35);--glow:0 0 30px rgba(102,126,234,0.4)}
+[data-theme="dark"]{--card-bg:rgba(30,28,52,0.95);--text-main:#eceaff;--text-soft:#9a94c4;--accent:#8b93ff;--accent-dark:#b3b8ff;--input-border:#3d3968;--input-bg:#262347;--result-bg:#262347;--key-bg:#34305e;--key-bg-active:#667eea;--key-fn-bg:#2a3f5e;--key-fn-text:#7fc3ff;--key-del-bg:#4e2a35;--key-del-text:#ff8a94;--err-bg:#4e2a35;--err-text:#ff8a94;--ok-text:#5ce08f;--grid-line:#2e2a52;--axis-line:#4a4578;--chart-bg:#221f40;--root-dot:#ff8a5c;--divider:#3d3968;--shadow:0 20px 60px rgba(0,0,0,0.6);--glow:0 0 40px rgba(102,126,234,0.25)}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{font-family:'Segoe UI',sans-serif;min-height:100vh;background:linear-gradient(135deg,var(--bg-grad-1) 0%,var(--bg-grad-2) 100%);background-attachment:fixed;transition:background .5s;padding:16px;color:var(--text-main)}
+html,body{overflow-x:hidden;width:100%;max-width:100vw}
+body{font-family:'Segoe UI',sans-serif;min-height:100vh;min-height:100dvh;background:linear-gradient(135deg,var(--bg-grad-1) 0%,var(--bg-grad-2) 100%);background-attachment:fixed;transition:background .5s;padding:16px;color:var(--text-main)}
 .blob{position:fixed;border-radius:50%;filter:blur(60px);opacity:.45;pointer-events:none;z-index:0;animation:float 14s ease-in-out infinite alternate}
 .blob-1{width:300px;height:300px;background:rgba(255,119,198,.5);top:-80px;left:-80px}
 .blob-2{width:260px;height:260px;background:rgba(56,232,234,.4);bottom:-60px;right:-60px;animation-delay:-7s}
 @keyframes float{from{transform:translate(0,0) scale(1)}to{transform:translate(40px,30px) scale(1.15)}}
-/* ===== РАСКЛАДКА: центр + боковые колонки ===== */
 .layout{position:relative;z-index:1;display:flex;flex-direction:column;max-width:1280px;margin:0 auto;gap:14px;align-items:stretch}
 .col-c{order:1}.col-l{order:2}.col-r{order:3}
 @media(min-width:1100px){
@@ -23,61 +22,85 @@ body{font-family:'Segoe UI',sans-serif;min-height:100vh;background:linear-gradie
   .col-l{order:0}.col-c{order:1}.col-r{order:2}
   .col-l,.col-r{position:sticky;top:16px}
 }
-.card{background:var(--card-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.25);border-radius:24px;box-shadow:var(--shadow);width:100%;padding:22px 16px;animation:appear .5s ease both;transition:background .4s}
+.card{background:var(--card-bg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.3);border-radius:28px;box-shadow:var(--shadow);width:100%;padding:20px;animation:appear .5s ease both;transition:background .4s;max-width:100%}
 .side{display:flex;flex-direction:column;gap:14px}
-.side .card{animation:appear .5s ease both}
 @keyframes appear{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
-.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;position:relative}
-h1{color:var(--accent-dark);font-size:22px;letter-spacing:.3px}
-.top-controls{display:flex;gap:6px;align-items:center}
-.theme-switch{display:flex;background:var(--key-bg);border-radius:999px;padding:3px;gap:2px}
-.theme-btn,.custom-btn{border:none;background:transparent;border-radius:999px;width:34px;height:30px;font-size:15px;cursor:pointer;transition:.25s;line-height:1}
-.theme-btn.active,.custom-btn.active{background:var(--accent);box-shadow:var(--glow)}
-.custom-btn{background:var(--key-bg)}
-.menu-btn{border:none;background:var(--key-bg);border-radius:10px;width:40px;height:32px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;transition:.2s;flex-shrink:0}
-.menu-btn span{display:block;width:18px;height:2px;background:var(--accent-dark);border-radius:2px;transition:.25s}
-.menu-btn.active span:nth-child(1){transform:translateY(6px) rotate(45deg)}
-.menu-btn.active span:nth-child(2){opacity:0}
-.menu-btn.active span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
-.menu{position:absolute;top:44px;right:0;min-width:270px;background:var(--card-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.25);border-radius:14px;box-shadow:var(--shadow);padding:8px;display:none;z-index:70;animation:appear .25s ease both}
+.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px;position:relative}
+h1{color:var(--accent-dark);font-size:18px;letter-spacing:.3px;font-weight:700;text-shadow:0 2px 4px rgba(0,0,0,0.1);flex:1;text-align:center;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;user-select:none;pointer-events:none}
+h1 img{width:28px;height:28px;object-fit:contain;border-radius:6px;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.15));flex-shrink:0}
+h1 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top-controls{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.theme-toggle{position:relative;width:56px;height:30px;border:none;border-radius:999px;background:var(--key-bg);cursor:pointer;padding:3px;transition:.35s cubic-bezier(.34,1.56,.64,1);box-shadow:inset 0 2px 4px rgba(0,0,0,0.1),0 2px 8px rgba(0,0,0,0.1);overflow:hidden;flex-shrink:0}
+.theme-toggle::before{content:'';position:absolute;inset:0;border-radius:999px;background:linear-gradient(135deg,#ffd89b,#19547b);opacity:0;transition:opacity .35s}
+[data-theme="dark"] .theme-toggle::before{opacity:1}
+.theme-toggle .toggle-knob{position:relative;z-index:1;width:24px;height:24px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;transition:.35s cubic-bezier(.34,1.56,.64,1);box-shadow:0 2px 6px rgba(0,0,0,0.2);transform:translateX(0)}
+[data-theme="dark"] .theme-toggle .toggle-knob{transform:translateX(26px);background:#1a1a2e}
+.theme-toggle .toggle-knob img{width:16px;height:16px;object-fit:contain;transition:.35s}
+.theme-toggle .icon-sun{position:absolute}
+.theme-toggle .icon-moon{position:absolute;opacity:0}
+[data-theme="dark"] .theme-toggle .icon-sun{opacity:0}
+[data-theme="dark"] .theme-toggle .icon-moon{opacity:1}
+.menu-btn{border:none;background:var(--key-bg);border-radius:12px;width:38px;height:30px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;transition:.25s;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.1);padding:0}
+.menu-btn span{display:block;width:16px;height:2px;background:var(--accent-dark);border-radius:2px;transition:.3s cubic-bezier(.34,1.56,.64,1);transform-origin:center}
+.menu-btn.active span:nth-child(1){transform:translateY(5px) rotate(45deg)}
+.menu-btn.active span:nth-child(2){opacity:0;transform:scaleX(0)}
+.menu-btn.active span:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
+.menu{position:absolute;top:52px;left:0;min-width:260px;max-width:calc(100vw - 40px);background:var(--card-bg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.3);border-radius:16px;box-shadow:var(--shadow);padding:10px;display:none;z-index:70;animation:slide-left .3s cubic-bezier(.34,1.56,.64,1) both}
 .menu.open{display:block}
-.menu-label{font-size:11px;font-weight:700;color:var(--text-soft);text-transform:uppercase;letter-spacing:.5px;padding:8px 10px 4px}
-.menu-item{display:flex;align-items:center;gap:10px;width:100%;border:none;background:transparent;color:var(--text-main);font-size:15px;font-weight:600;text-align:left;padding:12px;border-radius:10px;cursor:pointer;transition:.15s}
-.menu-item:hover{background:var(--key-bg)}
-.menu-item .ico{font-size:18px;width:26px;text-align:center;flex-shrink:0}
-.menu-sep{height:1px;background:var(--divider);margin:6px 8px}
-.panel{display:none;background:var(--result-bg);border-radius:14px;padding:14px;margin-top:12px;animation:appear .3s ease both}
-.panel.open{display:block}
-.panel-title{font-size:13px;font-weight:700;color:var(--text-soft);text-transform:uppercase;letter-spacing:.5px;margin:6px 0 10px}
-.panel-title:first-child{margin-top:0}
-.swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
-.swatch{height:44px;border-radius:12px;border:2px solid transparent;cursor:pointer;transition:.2s;padding:0;font-size:9px;color:#fff;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px}
-.swatch:hover{transform:scale(1.1)}
-.swatch.active{border-color:var(--text-main);box-shadow:var(--glow)}
-.btn-reset{width:100%;padding:10px;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;background:var(--key-bg);color:var(--text-soft)}
-.subtitle{text-align:center;color:var(--text-soft);font-size:13px;margin-bottom:18px}
+@keyframes slide-left{from{opacity:0;transform:translateX(-20px) scale(.95)}to{opacity:1;transform:translateX(0) scale(1)}}
+.menu-item{display:flex;align-items:center;gap:12px;width:100%;border:none;background:transparent;color:var(--text-main);font-size:14px;font-weight:600;text-align:left;padding:12px;border-radius:12px;cursor:pointer;transition:.2s;text-decoration:none}
+.menu-item:hover{background:var(--key-bg);transform:translateX(4px)}
+.menu-item .ico{width:26px;height:26px;flex-shrink:0;border-radius:8px;overflow:hidden;background:var(--key-bg);display:flex;align-items:center;justify-content:center}
+.menu-item .ico img{width:100%;height:100%;object-fit:contain}
 .input-row{display:flex;gap:8px}
-#eq{flex:1;min-width:0;padding:14px 12px;border:2px solid var(--input-border);border-radius:14px;background:var(--input-bg);color:var(--text-main);font-size:18px;font-family:'Consolas',monospace;outline:none;transition:.25s}
+#eq{flex:1;min-width:0;padding:12px 10px;border:2px solid var(--input-border);border-radius:14px;background:var(--input-bg);color:var(--text-main);font-size:16px;font-family:'Consolas',monospace;outline:none;transition:.25s;width:100%}
 #eq:focus{border-color:var(--accent);box-shadow:var(--glow)}
 #eq::placeholder{color:var(--text-soft)}
-button.solve{padding:14px 18px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--btn-grad-1,#667eea),var(--btn-grad-2,#764ba2));color:#fff;font-size:16px;font-weight:600;cursor:pointer;transition:.2s;white-space:nowrap;box-shadow:0 6px 18px rgba(102,126,234,.45)}
+button.solve{padding:12px 16px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--btn-grad-1,#667eea),var(--btn-grad-2,#764ba2));color:#fff;font-size:15px;font-weight:600;cursor:pointer;transition:.2s;white-space:nowrap;box-shadow:0 6px 18px rgba(102,126,234,.45);flex-shrink:0}
 button.solve:active{transform:scale(.97)}
-.keypad{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}
-.key{background:var(--key-bg);color:var(--accent-dark);border:none;border-radius:10px;padding:12px 0;font-size:16px;font-weight:600;font-family:'Consolas',monospace;cursor:pointer;transition:.15s;user-select:none}
+.keypad{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:12px}
+.key{background:var(--key-bg);color:var(--accent-dark);border:none;border-radius:10px;padding:11px 0;font-size:15px;font-weight:600;font-family:'Consolas',monospace;cursor:pointer;transition:.15s;user-select:none;min-width:0;overflow:hidden}
 .key:active{background:var(--key-bg-active);color:#fff;transform:scale(.93)}
 .key.fn{background:var(--key-fn-bg);color:var(--key-fn-text)}
 .key.del{background:var(--key-del-bg);color:var(--key-del-text)}
-@media(min-width:1100px){.keypad{grid-template-columns:repeat(6,1fr)}h1{font-size:24px}}
-.error{color:var(--err-text);background:var(--err-bg);margin-top:14px;display:none;font-size:14px;border-radius:10px;padding:10px 14px;animation:shake .4s ease}
+@media(max-width:380px){
+  body{padding:10px}
+  .card{padding:14px;border-radius:22px}
+  h1{font-size:14px;gap:5px}
+  h1 img{width:22px;height:22px}
+  .top-bar{gap:6px;margin-bottom:12px}
+  .theme-toggle{width:46px;height:26px;padding:2px}
+  .theme-toggle .toggle-knob{width:22px;height:22px}
+  [data-theme="dark"] .theme-toggle .toggle-knob{transform:translateX(20px)}
+  .theme-toggle .toggle-knob img{width:13px;height:13px}
+  .menu-btn{width:34px;height:28px}
+  .menu-btn span{width:14px}
+  .menu{left:0;min-width:220px;max-width:calc(100vw - 28px)}
+  .menu-item{font-size:13px;padding:10px;gap:10px}
+  .menu-item .ico{width:22px;height:22px}
+  #eq{font-size:14px;padding:10px 8px}
+  button.solve{padding:10px 12px;font-size:13px}
+  .keypad{gap:3px}
+  .key{font-size:13px;padding:9px 0}
+}
+@media(min-width:381px) and (max-width:600px){
+  .card{padding:18px}
+  h1{font-size:17px}
+  h1 img{width:26px;height:26px}
+  .key{font-size:14px;padding:10px 0}
+}
+@media(min-width:1100px){
+  .keypad{grid-template-columns:repeat(6,1fr)}
+  h1{font-size:22px}
+  h1 img{width:32px;height:32px}
+}
+.error{color:var(--err-text);background:var(--err-bg);margin-top:14px;display:none;font-size:14px;border-radius:10px;padding:10px 14px;animation:shake .4s ease;word-break:break-word}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.result{margin-top:22px;background:var(--result-bg);border-radius:14px;padding:16px;display:none;line-height:1.7;color:var(--text-main);font-size:15px;overflow-x:auto;animation:appear .35s ease both}
+.result{margin-top:22px;background:var(--result-bg);border-radius:14px;padding:16px;display:none;line-height:1.7;color:var(--text-main);font-size:15px;overflow-x:auto;animation:appear .35s ease both;word-break:break-word}
 .result .steps div{margin:4px 0}
 .result .answer{margin-top:10px;padding-top:10px;border-top:1px dashed var(--divider);font-size:19px;font-weight:700;color:var(--accent);word-break:break-word}
 .copy-btn{margin-top:12px;padding:8px 16px;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
 .copy-btn:hover{background:var(--accent);color:#fff}
-/* ===== ВИДЖЕТЫ ===== */
-.tip{background:var(--result-bg);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55;color:var(--text-main)}
-.tip .t-ico{font-size:18px;margin-right:6px}
 .widget{background:var(--result-bg);border-radius:14px;padding:14px 16px}
 .w-head{display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none}
 .w-head .panel-title{margin:0}
@@ -85,6 +108,7 @@ button.solve:active{transform:scale(.97)}
 .widget.collapsed .w-body{display:none}
 .widget.collapsed .w-arrow{transform:rotate(-90deg)}
 .w-body{margin-top:12px}
+.panel-title{font-size:13px;font-weight:700;color:var(--text-soft);text-transform:uppercase;letter-spacing:.5px;margin:6px 0 10px}
 .t-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .t-opt{border:1px solid var(--divider);background:var(--key-bg);color:var(--accent-dark);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
 .t-opt.active{background:var(--accent);color:#fff;border-color:var(--accent)}
@@ -115,8 +139,7 @@ select.sel{padding:10px;border:2px solid var(--input-border);border-radius:10px;
 .st:hover{transform:translateY(-2px)}
 .st-num{font-size:20px;font-weight:800;color:var(--accent-dark);word-break:break-word}
 .st-lbl{font-size:11px;color:var(--text-soft);margin-top:2px}
-canvas{margin-top:18px;width:100%;height:260px;border-radius:14px;background:var(--chart-bg);display:none;animation:appear .35s ease both}
-.footer{margin-top:20px;text-align:center;font-size:12px;color:var(--text-soft)}
+canvas{margin-top:18px;width:100%;max-width:100%;height:260px;border-radius:14px;background:var(--chart-bg);display:none;animation:appear .35s ease both}
 .overlay{position:fixed;inset:0;background:rgba(15,12,41,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;justify-content:center;align-items:center;z-index:100;padding:14px}
 .overlay.open{display:flex}
 .modal{background:var(--card-bg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.25);border-radius:20px;box-shadow:var(--shadow);width:100%;max-width:400px;padding:16px;animation:appear .3s ease both;max-height:92vh;overflow-y:auto}
@@ -132,9 +155,6 @@ canvas{margin-top:18px;width:100%;height:260px;border-radius:14px;background:var
 .ckey.op{background:var(--key-fn-bg);color:var(--key-fn-text)}
 .ckey.eq{background:linear-gradient(135deg,var(--btn-grad-1,#667eea),var(--btn-grad-2,#764ba2));color:#fff;grid-column:span 2}
 .ckey.clr{background:var(--key-del-bg);color:var(--key-del-text)}
-.chem-res{margin-top:12px;background:var(--result-bg);border-radius:12px;padding:12px;display:none;line-height:1.7;font-size:14px}
-.chem-res .answer{margin-top:8px;padding-top:8px;border-top:1px dashed var(--divider);font-size:17px;font-weight:700;color:var(--accent)}
-.chem-err{margin-top:10px;color:var(--err-text);background:var(--err-bg);border-radius:10px;padding:8px 12px;display:none;font-size:13px}
 .hist-item{display:flex;align-items:center;padding:9px 10px;border-radius:10px;cursor:pointer;font-family:'Consolas',monospace;font-size:14px;color:var(--text-main);transition:.15s;word-break:break-all}
 .hist-item:hover{background:var(--key-bg)}
 .hist-empty{padding:14px;color:var(--text-soft);font-size:14px;text-align:center}
@@ -142,31 +162,20 @@ canvas{margin-top:18px;width:100%;height:260px;border-radius:14px;background:var
 .hist-clear{border:none;background:var(--key-del-bg);color:var(--key-del-text);border-radius:8px;padding:5px 12px;font-size:11px;font-weight:600;cursor:pointer;flex-shrink:0}
 .toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,20px);opacity:0;background:var(--accent-dark);color:#fff;padding:10px 20px;border-radius:999px;font-size:14px;font-weight:600;pointer-events:none;transition:.3s;z-index:200;box-shadow:var(--shadow)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-/* ===== Плавная анимация для функциональных кнопок ===== */
 .key.fn,.key.del,
 .ckey.op,.ckey.clr,.ckey.eq,
 button.solve,.menu-item,.menu-btn,
-.custom-btn,.theme-btn,.hist-clear,.copy-btn,.t-opt{
+.theme-toggle,.hist-clear,.copy-btn,.t-opt{
   transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s ease,background .25s ease,color .25s ease;
   animation:pop-in .45s cubic-bezier(.34,1.56,.64,1) both;
 }
 @keyframes pop-in{from{opacity:0;transform:translateY(10px) scale(.85)}to{opacity:1;transform:translateY(0) scale(1)}}
 .key.fn:hover,.ckey.op:hover,.ckey.clr:hover,
 button.solve:hover,.menu-item:hover,.menu-btn:hover,
-.custom-btn:hover,.theme-btn:hover,.hist-clear:hover,.copy-btn:hover,.t-opt:hover{transform:translateY(-2px) scale(1.06);box-shadow:var(--glow)}
+.theme-toggle:hover,.hist-clear:hover,.copy-btn:hover,.t-opt:hover{transform:translateY(-2px) scale(1.06);box-shadow:var(--glow)}
 .key.fn:active,.ckey.op:active,.ckey.clr:active,
 button.solve:active,.menu-item:active,.menu-btn:active,
-.custom-btn:active,.theme-btn:active,.hist-clear:active,.copy-btn:active,.t-opt:active{transform:scale(.92);box-shadow:none}
-.key.fn:nth-of-type(1){animation-delay:.02s}
-.key.fn:nth-of-type(2){animation-delay:.05s}
-.key.fn:nth-of-type(3){animation-delay:.08s}
-.key.fn:nth-of-type(4){animation-delay:.11s}
-.key.fn:nth-of-type(5){animation-delay:.14s}
-.key.fn:nth-of-type(6){animation-delay:.17s}
-.ckey.op:nth-of-type(1){animation-delay:.02s}
-.ckey.op:nth-of-type(2){animation-delay:.04s}
-.ckey.op:nth-of-type(3){animation-delay:.06s}
-.ckey.op:nth-of-type(4){animation-delay:.08s}
+.theme-toggle:active,.hist-clear:active,.copy-btn:active,.t-opt:active{transform:scale(.92);box-shadow:none}
 </style>
 </head>
 <body>
@@ -177,10 +186,6 @@ button.solve:active,.menu-item:active,.menu-btn:active,
 
     <!-- ЛЕВАЯ КОЛОНКА -->
     <div class="side col-l">
-      <div class="card">
-        <div class="tip"><span class="t-ico">💡</span><b>Совет дня:</b> <span id="tipText"></span></div>
-      </div>
-
       <div class="card">
         <div class="widget collapsed" id="refWidget" style="background:transparent;padding:0">
           <div class="w-head"><span class="panel-title">📚 Справочник формул</span><span class="w-arrow">▾</span></div>
@@ -266,35 +271,22 @@ button.solve:active,.menu-item:active,.menu-btn:active,
     <div class="col-c">
       <div class="card">
         <div class="top-bar">
-          <h1>🧮 Allator</h1>
+          <button class="menu-btn" id="menuBtn" title="Меню"><span></span><span></span><span></span></button>
+          <h1><img src="icons/calculator.png" alt="Калькулятор"><span>Арифметический калькулятор</span></h1>
           <div class="top-controls">
-            <button class="custom-btn" id="customBtn" title="Настроить цвета">🎨</button>
-            <div class="theme-switch" id="themes">
-              <button class="theme-btn" data-theme="light">☀️</button>
-              <button class="theme-btn" data-theme="dark">🌙</button>
-              <button class="theme-btn" data-theme="midnight">🌌</button>
-            </div>
-            <button class="menu-btn" id="menuBtn" title="Меню"><span></span><span></span><span></span></button>
+            <button class="theme-toggle" id="themeToggle" title="Переключить тему">
+              <span class="toggle-knob">
+                <img class="icon-sun" src="icons/sun.png" alt="Светлая">
+                <img class="icon-moon" src="icons/moon.png" alt="Тёмная">
+              </span>
+            </button>
           </div>
           <div class="menu" id="menu">
-            <button class="menu-item" data-open="calc"><span class="ico">🖩</span>Калькулятор</button>
-            <button class="menu-item" data-open="allator"><span class="ico">🧮</span>Allator (решатель уравнений)</button>
-            <div class="menu-sep"></div>
-            <button class="menu-item" data-open="chem"><span class="ico">⚗️</span>Химический калькулятор</button>
-            <div class="menu-sep"></div>
-            <div class="menu-label">Настройки</div>
-            <button class="menu-item" data-open="hist"><span class="ico">🕓</span>История вычислений</button>
-            <button class="menu-item" data-open="ai"><span class="ico">🤖</span>Спросить у ИИ-ассистента</button>
+            <a href="index.html" class="menu-item"><span class="ico"><img src="icons/calculator.png" alt="Калькулятор"></span>Калькулятор</a>
+            <a href="xim.html" class="menu-item"><span class="ico"><img src="icons/chemistry.png" alt="Химия"></span>Химический калькулятор</a>
+            <a href="fis.html" class="menu-item"><span class="ico"><img src="icons/physics.png" alt="Физика"></span>Физический калькулятор</a>
+            <a href="ai.html" class="menu-item"><span class="ico"><img src="icons/ai.png" alt="ИИ"></span>Спросить у ИИ-ассистента</a>
           </div>
-        </div>
-        <p class="subtitle">Считает выражения, уравнения, неравенства и системы через ;</p>
-
-        <div class="panel" id="panel">
-          <div class="panel-title">Фон — 10 вариантов</div>
-          <div class="swatches" id="swBg"></div>
-          <div class="panel-title">Кнопка «Решить» — 10 вариантов</div>
-          <div class="swatches" id="swBtn"></div>
-          <div class="panel-actions"><button class="btn-reset" id="resetColors">Сбросить к теме</button></div>
         </div>
 
         <div class="input-row">
@@ -305,7 +297,7 @@ button.solve:active,.menu-item:active,.menu-btn:active,
         <div class="keypad">
           <button class="key" data-ins="7">7</button><button class="key" data-ins="8">8</button><button class="key" data-ins="9">9</button><button class="key" data-ins="÷">÷</button><button class="key" data-ins="(">(</button><button class="key del" data-del="1">⌫</button>
           <button class="key" data-ins="4">4</button><button class="key" data-ins="5">5</button><button class="key" data-ins="6">6</button><button class="key" data-ins="×">×</button><button class="key" data-ins=")">)</button><button class="key" data-ins="=">=</button>
-          <button class="key" data-ins="1">1</button><button class="key" data-ins="2">2</button><button class="key" data-ins="3">3</button><button class="key" data-ins="−">−</button><button class="key" data-ins="^">x^</button><button class="key" data-ins="x">x</button>
+          <button class="key" data-ins="1">1</button><button class="key" data-ins="2">2</button><button class="key" data-ins="3">3</button><button class="key" data-ins="−">−</button><button class="key" data-ins="^">^</button><button class="key" data-ins="x">x</button>
           <button class="key" data-ins="0">0</button><button class="key" data-ins=",">,</button><button class="key" data-ins="+">+</button><button class="key fn" data-ins="√(">√</button><button class="key fn" data-ins="sin(">sin</button><button class="key fn" data-ins="cos(">cos</button>
           <button class="key fn" data-ins="tg(">tg</button><button class="key fn" data-ins="π">π</button><button class="key fn" data-ins="ln(">ln</button><button class="key fn" data-ins="log(">log</button><button class="key fn" data-ins="abs(">|a|</button><button class="key fn" data-ins="∛(">∛</button>
           <button class="key fn" data-ins=";">;</button><button class="key fn" data-ins="<">&lt;</button><button class="key fn" data-ins=">">&gt;</button><button class="key fn" data-ins="≤">≤</button><button class="key fn" data-ins="≥">≥</button><button class="key fn" data-ins="^2">x²</button>
@@ -316,8 +308,6 @@ button.solve:active,.menu-item:active,.menu-btn:active,
         <div class="error" id="err"></div>
         <div class="result" id="result"></div>
         <canvas id="chart" width="540" height="300"></canvas>
-
-        <div class="footer">Сайт создали: giver | uno</div>
       </div>
     </div>
 
@@ -336,7 +326,7 @@ button.solve:active,.menu-item:active,.menu-btn:active,
             <div class="t-row2">
               <input type="text" class="t-in" id="trAns" placeholder="ответ (два корня: 2; 3)" autocomplete="off">
               <button class="solve" id="trCheck" style="padding:10px 16px;font-size:14px">Проверить</button>
-              <button class="btn-reset" id="trNew" style="width:auto;padding:10px 14px;white-space:nowrap">Новый</button>
+              <button class="t-opt" id="trNew" style="padding:10px 14px;white-space:nowrap">Новый</button>
             </div>
             <div class="t-feed" id="trFeed"></div>
             <div class="t-score">Серия: <b id="trSeries">0</b> · Лучшая: <b id="trBest">0</b></div>
@@ -379,17 +369,6 @@ button.solve:active,.menu-item:active,.menu-btn:active,
         <button class="ckey" data-cins="1">1</button><button class="ckey" data-cins="2">2</button><button class="ckey" data-cins="3">3</button><button class="ckey op" data-cins="−">−</button>
         <button class="ckey" data-cins="0">0</button><button class="ckey" data-cins=",">,</button><button class="ckey op" data-cins="+">+</button><button class="ckey eq" data-ceq="1">=</button>
       </div>
-    </div>
-  </div>
-
-  <!-- ХИМИЧЕСКИЙ КАЛЬКУЛЯТОР -->
-  <div class="overlay" id="chemOverlay">
-    <div class="modal">
-      <div class="m-head"><span>⚗️ Химический калькулятор</span><button class="m-close" id="chemClose">✕</button></div>
-      <input type="text" class="m-input" id="chemInput" placeholder="например: H2SO4 или Ca(OH)2">
-      <div class="calc-prev">Введите формулу вещества — покажу молярную массу</div>
-      <div class="chem-err" id="chemErr"></div>
-      <div class="chem-res" id="chemRes"></div>
     </div>
   </div>
 
@@ -554,7 +533,6 @@ function evalNode(node,env){
     case'lim':return limitOf(node,env);
   }
 }
-/* ===== Интеграл: метод Симпсона + бесконечные границы ===== */
 function integrate(node,env){
   const a=evalNode(node.a,env),b=evalNode(node.b,env);
   const fx=t=>evalNode(node.body,{...env,x:t});
@@ -594,7 +572,6 @@ function integrate(node,env){
   const left=integrate({a:{t:'num',v:-Infinity},b:{t:'num',v:0},body:node.body},env);
   return left+right;
 }
-/* ===== Σ и ∏ ===== */
 function sumProd(node,env){
   const a=evalNode(node.a,env),b=evalNode(node.b,env);
   if(!Number.isFinite(a)||!Number.isFinite(b))throw new Error('границы Σ/∏ должны быть конечными числами');
@@ -608,14 +585,12 @@ function sumProd(node,env){
   }
   return acc;
 }
-/* ===== Производная d/dx в точке ===== */
 function derivative(node,env){
   const x0=evalNode(node.x0,env);
   const f=t=>evalNode(node.f,{...env,x:t});
   const h=1e-5*(1+Math.abs(x0));
   return (f(x0+h)-f(x0-h))/(2*h);
 }
-/* ===== Предел x→x0 ===== */
 function limitOf(node,env){
   const x0=evalNode(node.x0,env);
   const f=t=>evalNode(node.f,{...env,x:t});
@@ -721,19 +696,16 @@ function solveEq(L,R){
         const x1=(-b+Math.sqrt(D))/(2*a),x2=(-b-Math.sqrt(D))/(2*a);
         steps.push('D > 0 — два корня');
         steps.push('Теорема Виета: x₁ + x₂ = '+fmt(-b/a)+' ; x₁ · x₂ = '+fmt(c/a));
-        steps.push('Проверка Виета: '+fmt(x1+x2)+' = '+fmt(-b/a)+' ; '+fmt(x1*x2)+' = '+fmt(c/a));
         answer='x₁ = '+fmt(x1)+', x₂ = '+fmt(x2);roots=[x1,x2];
       }
       else if(Math.abs(D)<1e-12){
         const x=-b/(2*a);
         steps.push('D = 0 — один корень');
-        steps.push('Теорема Виета: x₁ + x₂ = '+fmt(-b/a)+' ; x₁ · x₂ = '+fmt(c/a));
         answer='x = '+fmt(x);roots=[x];
       }
       else{
         const re=-b/(2*a),im=Math.sqrt(-D)/(2*a);
         steps.push('D < 0 — действительных корней нет');
-        steps.push('Теорема Виета всё равно работает: x₁ + x₂ = '+fmt(-b/a)+' ; x₁ · x₂ = '+fmt(c/a));
         answer='x = '+fmt(re)+' ± '+fmt(Math.abs(im))+'i';
       }
     }
@@ -836,7 +808,6 @@ function solveSystem(chunks){
   steps.push(common.length?'Пересечение решений дало '+common.length+' корень(ней)':'Множества корней не пересекаются');
   return {steps,answer,f:firstF,roots:common,type:'системы'};
 }
-/* ===== Чистое выражение без «=» — просто считаем ===== */
 function solveExpression(str){
   const node=parse(tokenize(str));
   if(hasX(node)){
@@ -895,7 +866,6 @@ function solve(){
     if(res.f)drawPlot(res.f,res.roots||[]);
   }catch(e){err.textContent='Не получилось разобрать: '+e.message;err.style.display='block'}
 }
-/* ===== Копирование ответа ===== */
 let toastTimer=null;
 function showToast(msg){
   const el=document.getElementById('toast');
@@ -919,7 +889,6 @@ function copyText(t){
     navigator.clipboard.writeText(t).then(done).catch(fallback);
   }else fallback();
 }
-/* ===== История вычислений: максимум 100 ===== */
 const HIST_KEY='allator-history';
 const HIST_MAX=100;
 let history=[];
@@ -975,30 +944,9 @@ document.querySelector('.key[data-del]').addEventListener('click',()=>{
   else if(start!==end){eqInput.value=eqInput.value.slice(0,start)+eqInput.value.slice(end);eqInput.focus();eqInput.setSelectionRange(start,start)}
 });
 document.querySelector('.key[data-clear]').addEventListener('click',()=>{eqInput.value='';eqInput.focus()});
-/* ===== Сворачиваемые виджеты ===== */
 document.querySelectorAll('.w-head').forEach(h=>{
   h.addEventListener('click',()=>h.parentElement.classList.toggle('collapsed'));
 });
-/* ===== СОВЕТ ДНЯ ===== */
-const TIPS=[
-  'Проверяй корни подстановкой: подставь ответ обратно в уравнение — совпало? Значит, верно.',
-  'Перед дискриминантом приведи уравнение к виду ax² + bx + c = 0 — так меньше шансов потерять знак.',
-  'Если D = 0, корень один, но он «двойной»: график лишь касается оси x.',
-  'В неравенствах не забывай менять знак: умножил обе части на −1 — переверни < на >.',
-  'Сокращай дробь до подстановки чисел — так меньше вычислительных ошибок.',
-  'В системе разделяй уравнения знаком «;» — Allator найдёт общий корень сам.',
-  'Интеграл от степени: увеличь показатель на 1 и раздели на новый показатель. Не забудь + C.',
-  'Проверка Виета быстрее пересчёта: сумма корней = −b/a, произведение = c/a.',
-  'Строй график — корни уравнения там, где кривая пересекает ось x.',
-  'Без знака «=» Allator просто считает выражение: 2 + 2 × 2 даст 6, как и положено.'
-];
-(function(){
-  const dayKey=new Date().toISOString().slice(0,10);
-  let hash=0;
-  for(const c of dayKey)hash=(hash*31+c.charCodeAt(0))>>>0;
-  document.getElementById('tipText').textContent=TIPS[hash%TIPS.length];
-})();
-/* ===== СТАТИСТИКА ===== */
 const STAT_KEY='allator-stats';
 let stats={total:0,byType:{},streak:0,lastDay:'',bestSeries:0};
 try{const s=JSON.parse(localStorage.getItem(STAT_KEY)||'null');if(s&&typeof s.total==='number')stats=s}catch(e){}
@@ -1022,7 +970,6 @@ function bumpStats(type){
   saveStats();renderStats();
 }
 renderStats();
-/* ===== ТРЕНАЖЁР ===== */
 const trEq=document.getElementById('trEq');
 const trAns=document.getElementById('trAns');
 const trFeed=document.getElementById('trFeed');
@@ -1099,7 +1046,6 @@ document.getElementById('trNew').onclick=()=>{series=0;trSeries.textContent=0;ge
 trAns.addEventListener('keydown',e=>{if(e.key==='Enter')checkTrainer()});
 trBest.textContent=stats.bestSeries||0;
 genTask();
-/* ===== КОНВЕРТЕР ===== */
 const CONV={
   'Длина':{units:[['мм',0.001],['см',0.01],['м',1],['км',1000]]},
   'Масса':{units:[['г',0.001],['кг',1],['т',1000]]},
@@ -1156,214 +1102,18 @@ document.addEventListener('click',e=>{
     menuBtn.classList.remove('active');
   }
 });
-document.querySelectorAll('.menu-item[data-open]').forEach(item=>{
-  item.addEventListener('click',()=>{
-    const what=item.dataset.open;
-    menu.classList.remove('open');
-    menuBtn.classList.remove('active');
-    if(what==='calc'){calcOverlay.classList.add('open');calcDisplay.focus()}
-    else if(what==='chem'){chemOverlay.classList.add('open');chemInput.focus()}
-    else if(what==='hist'){histOverlay.classList.add('open');renderHistory()}
-    else if(what==='ai'){window.open('https://alice.yandex.ru/','_blank')}
-    else if(what==='allator'){
-      calcOverlay.classList.remove('open');
-      chemOverlay.classList.remove('open');
-      histOverlay.classList.remove('open');
-      window.scrollTo({top:0,behavior:'smooth'});
-    }
-  });
-});
-/* ===== Тема: сохранённая > системная ===== */
-const themesBox=document.getElementById('themes');
-const customBtn=document.getElementById('customBtn');
-const panel=document.getElementById('panel');
-const PRESETS_BG=[
-  ['#667eea','#764ba2','Сирень'],['#f5576c','#f093fb','Закат'],['#11998e','#38ef7d','Лайм'],
-  ['#f7971e','#ffd200','Солнце'],['#000428','#004e92','Океан'],['#c31432','#240b36','Гранат'],
-  ['#0f0c29','#302b63','Космос'],['#fc4a1a','#f7b733','Пламя'],['#43cea2','#185a9d','Мята'],['#41295a','#2F0743','Ночь']
-];
-const PRESETS_BTN=[
-  ['#667eea','#764ba2','Сирень'],['#f5576c','#f093fb','Роза'],['#11998e','#38ef7d','Лайм'],
-  ['#f7971e','#ffd200','Мандарин'],['#004e92','#11998e','Изумруд'],['#c31432','#8e0e00','Рубин'],
-  ['#8E2DE2','#4A00E0','Электро'],['#fc4a1a','#f7b733','Пламя'],['#2193b0','#6dd5ed','Лагуна'],['#232526','#414345','Графит']
-];
-customBtn.addEventListener('click',()=>{
-  panel.classList.toggle('open');
-  customBtn.classList.toggle('active',panel.classList.contains('open'));
-});
-function makeSwatches(boxId,presets,storageKey,cssVar1,cssVar2){
-  const box=document.getElementById(boxId);
-  const savedIdx=localStorage.getItem(storageKey);
-  presets.forEach((p,idx)=>{
-    const sw=document.createElement('button');
-    sw.className='swatch'+(String(idx)===savedIdx?' active':'');
-    sw.title=p[2];sw.textContent=p[2];
-    sw.style.background='linear-gradient(135deg,'+p[0]+','+p[1]+')';
-    sw.onclick=()=>{
-      document.documentElement.style.setProperty(cssVar1,p[0]);
-      document.documentElement.style.setProperty(cssVar2,p[1]);
-      localStorage.setItem(storageKey,idx);
-      box.querySelectorAll('.swatch').forEach(s=>s.classList.remove('active'));
-      sw.classList.add('active');
-    };
-    box.appendChild(sw);
-  });
-  if(savedIdx!==null&&presets[savedIdx]){
-    document.documentElement.style.setProperty(cssVar1,presets[savedIdx][0]);
-    document.documentElement.style.setProperty(cssVar2,presets[savedIdx][1]);
-  }
-}
-makeSwatches('swBg',PRESETS_BG,'solver-bg','--bg-grad-1','--bg-grad-2');
-makeSwatches('swBtn',PRESETS_BTN,'solver-btn','--btn-grad-1','--btn-grad-2');
-document.getElementById('resetColors').onclick=()=>{
-  localStorage.removeItem('solver-bg');
-  localStorage.removeItem('solver-btn');
-  document.documentElement.style.removeProperty('--bg-grad-1');
-  document.documentElement.style.removeProperty('--bg-grad-2');
-  document.documentElement.style.removeProperty('--btn-grad-1');
-  document.documentElement.style.removeProperty('--btn-grad-2');
-  document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('active'));
-  scheduleChartRedraw();
-};
+const themeToggle=document.getElementById('themeToggle');
 let currentTheme=localStorage.getItem('solver-theme');
 if(!currentTheme){
   currentTheme=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
 }
 document.documentElement.setAttribute('data-theme',currentTheme);
-themesBox.querySelectorAll('.theme-btn').forEach(b=>b.classList.toggle('active',b.dataset.theme===currentTheme));
-themesBox.querySelectorAll('.theme-btn').forEach(b=>{
-  b.addEventListener('click',()=>{
-    currentTheme=b.dataset.theme;
-    document.documentElement.setAttribute('data-theme',currentTheme);
-    localStorage.setItem('solver-theme',currentTheme);
-    themesBox.querySelectorAll('.theme-btn').forEach(x=>x.classList.toggle('active',x.dataset.theme===currentTheme));
-    document.getElementById('resetColors').onclick();
-  });
+themeToggle.addEventListener('click',()=>{
+  currentTheme=currentTheme==='light'?'dark':'light';
+  document.documentElement.setAttribute('data-theme',currentTheme);
+  localStorage.setItem('solver-theme',currentTheme);
+  scheduleChartRedraw();
 });
-const calcOverlay=document.getElementById('calcOverlay');
-const calcClose=document.getElementById('calcClose');
-const calcDisplay=document.getElementById('calcDisplay');
-const calcPrev=document.getElementById('calcPrev');
-let lastAns=0;
-calcClose.addEventListener('click',()=>calcOverlay.classList.remove('open'));
-calcOverlay.addEventListener('click',e=>{if(e.target===calcOverlay)calcOverlay.classList.remove('open')});
-document.querySelectorAll('.ckey[data-cins]').forEach(k=>{
-  k.addEventListener('click',()=>{
-    const text=k.dataset.cins;
-    const start=calcDisplay.selectionStart??calcDisplay.value.length;
-    const end=calcDisplay.selectionEnd??calcDisplay.value.length;
-    calcDisplay.value=calcDisplay.value.slice(0,start)+text+calcDisplay.value.slice(end);
-    calcDisplay.focus();
-    calcDisplay.setSelectionRange(start+text.length,start+text.length);
-  });
-});
-document.querySelector('.ckey[data-cdel]').addEventListener('click',()=>{
-  const start=calcDisplay.selectionStart??calcDisplay.value.length;
-  const end=calcDisplay.selectionEnd??calcDisplay.value.length;
-  if(start===end&&start>0){calcDisplay.value=calcDisplay.value.slice(0,start-1)+calcDisplay.value.slice(end);calcDisplay.focus();calcDisplay.setSelectionRange(start-1,start-1)}
-  else if(start!==end){calcDisplay.value=calcDisplay.value.slice(0,start)+calcDisplay.value.slice(end);calcDisplay.focus();calcDisplay.setSelectionRange(start,start)}
-});
-document.querySelector('.ckey[data-cins="C"]').addEventListener('click',()=>{
-  calcDisplay.value='';calcPrev.textContent='';calcDisplay.focus();
-});
-function calcCompute(){
-  const raw=calcDisplay.value.trim();if(!raw)return;
-  try{
-    const node=parse(tokenize(raw));
-    const val=evalNode(node,lastAns);
-    if(isNaN(val))throw new Error('не определено');
-    if(!isFinite(val))throw new Error('результат бесконечен или слишком велик');
-    calcPrev.textContent=raw+' =';
-    calcDisplay.value=(Number.isInteger(val)?val:+val.toFixed(10)).toString();
-    lastAns=val;
-  }catch(e){calcPrev.textContent='Ошибка: '+e.message}
-}
-document.querySelector('.ckey[data-ceq]').addEventListener('click',calcCompute);
-calcDisplay.addEventListener('keydown',e=>{if(e.key==='Enter')calcCompute()});
-const ATOMS={H:1.008,He:4.003,Li:6.94,Be:9.012,B:10.81,C:12.011,N:14.007,O:15.999,F:18.998,Ne:20.180,
-Na:22.990,Mg:24.305,Al:26.982,Si:28.085,P:30.974,S:32.06,Cl:35.45,Ar:39.948,K:39.098,Ca:40.078,
-Sc:44.956,Ti:47.867,V:50.942,Cr:51.996,Mn:54.938,Fe:55.845,Co:58.933,Ni:58.693,Cu:63.546,Zn:65.38,
-Ga:69.723,Ge:72.63,As:74.922,Se:78.971,Br:79.904,Kr:83.798,Rb:85.468,Sr:87.62,Y:88.906,Zr:91.224,
-Nb:92.906,Mo:95.95,Tc:98,Ru:101.07,Rh:102.91,Pd:106.42,Ag:107.87,Cd:112.41,In:114.82,Sn:118.71,
-Sb:121.76,Te:127.60,I:126.90,Xe:131.29,Cs:132.91,Ba:137.33,La:138.91,Ce:140.12,Pr:140.91,Nd:144.24,
-Pm:145,Sm:150.36,Eu:151.96,Gd:157.25,Tb:158.93,Dy:162.50,Ho:164.93,Er:167.26,Tm:168.93,Yb:173.05,
-Lu:174.97,Hf:178.49,Ta:180.95,W:183.84,Re:186.21,Os:190.23,Ir:192.22,Pt:195.08,Au:196.97,
-Hg:200.59,Tl:204.38,Pb:207.2,Bi:208.98,Po:209,At:210,Rn:222,Fr:223,Ra:226,Ac:227,Th:232.04,
-Pa:231.04,U:238.03,Np:237,Pu:244,Am:243,Cm:247,Bk:247,Cf:251,Es:252,Fm:257,Md:258,No:259,Lr:262};
-const chemOverlay=document.getElementById('chemOverlay');
-const chemClose=document.getElementById('chemClose');
-const chemInput=document.getElementById('chemInput');
-const chemErr=document.getElementById('chemErr');
-const chemRes=document.getElementById('chemRes');
-chemClose.addEventListener('click',()=>chemOverlay.classList.remove('open'));
-chemOverlay.addEventListener('click',e=>{if(e.target===chemOverlay)chemOverlay.classList.remove('open')});
-function parseFormula(f){
-  const counts={};let i=0;
-  function element(){
-    if(i>=f.length||!/[A-Z]/.test(f[i]))throw new Error('ожидался символ элемента');
-    let sym=f[i];i++;
-    while(i<f.length&&/[a-z]/.test(f[i])){sym+=f[i];i++}
-    if(!ATOMS[sym])throw new Error('неизвестный элемент: «'+sym+'»');
-    let mult=1;
-    if(i<f.length&&/[0-9]/.test(f[i])){
-      let num='';
-      while(i<f.length&&/[0-9]/.test(f[i])){num+=f[i];i++}
-      mult=parseInt(num);
-    }
-    counts[sym]=(counts[sym]||0)+mult;
-    return ATOMS[sym]*mult;
-  }
-  function group(){
-    let total=0;
-    while(i<f.length){
-      if(f[i]==='('){
-        i++;
-        let inner=0;
-        while(i<f.length&&f[i]!==')')inner+=element();
-        if(i>=f.length)throw new Error('не закрыта скобка');
-        i++;
-        let mult=1;
-        if(i<f.length&&/[0-9]/.test(f[i])){
-          let num='';
-          while(i<f.length&&/[0-9]/.test(f[i])){num+=f[i];i++}
-          mult=parseInt(num);
-        }
-        total+=inner*mult;
-      }else if(f[i]===')'){break}
-      else if(f[i]==='·'||f[i]==='*'||f[i]==='∙'){
-        i++;
-        let mult=1;
-        if(i<f.length&&/[0-9]/.test(f[i])){
-          let num='';
-          while(i<f.length&&/[0-9]/.test(f[i])){num+=f[i];i++}
-          mult=parseInt(num);
-        }
-        total+=element()*mult;
-      }
-      else total+=element();
-    }
-    return total;
-  }
-  const total=group();
-  return {total,counts};
-}
-function chemCalc(){
-  chemErr.style.display='none';chemRes.style.display='none';
-  const raw=chemInput.value.trim();if(!raw)return;
-  try{
-    const {total,counts}=parseFormula(raw);
-    const parts=Object.entries(counts)
-      .map(([el,n])=>el+(n>1?n:'')+' × '+ATOMS[el].toFixed(3)+(n>1?' = '+(ATOMS[el]*n).toFixed(3):''))
-      .join('<br>');
-    chemRes.innerHTML='<div>'+parts+'</div><div class="answer">M('+raw+') = '+total.toFixed(2)+' г/моль</div>';
-    chemRes.style.display='block';
-  }catch(e){
-    chemErr.textContent='Не разобрал формулу: '+e.message;
-    chemErr.style.display='block';
-  }
-}
-chemInput.addEventListener('keydown',e=>{if(e.key==='Enter')chemCalc()});
-chemInput.addEventListener('input',chemCalc);
 const histOverlay=document.getElementById('histOverlay');
 const histClose=document.getElementById('histClose');
 histClose.addEventListener('click',()=>histOverlay.classList.remove('open'));
@@ -1433,7 +1183,7 @@ function drawPlot(f,roots){
   ctx.fillStyle=rootCol;
   roots.forEach(r=>{
     ctx.beginPath();
-    ctx.arc(toX(r),toY(0),6,0,Math.PI*2);
+    ctx.arc(toX(r),toY(0),7,0,Math.PI*2);
     ctx.fill();
   });
 }
