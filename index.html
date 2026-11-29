@@ -64,6 +64,11 @@ button.solve:active{transform:scale(.97)}
 .result{margin-top:22px;background:var(--result-bg);border-radius:14px;padding:16px;display:none;line-height:1.7;color:var(--text-main);font-size:15px;overflow-x:auto;animation:appear .35s ease both}
 .result .steps div{margin:4px 0}
 .result .answer{margin-top:10px;padding-top:10px;border-top:1px dashed var(--divider);font-size:19px;font-weight:700;color:var(--accent);word-break:break-word}
+.history{margin-top:14px;background:var(--result-bg);border-radius:14px;padding:12px 14px;display:none;animation:appear .3s ease both}
+.hist-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.hist-clear{border:none;background:var(--key-del-bg);color:var(--key-del-text);border-radius:8px;padding:5px 12px;font-size:11px;font-weight:600;cursor:pointer;flex-shrink:0}
+.hist-item{display:flex;align-items:center;padding:9px 10px;border-radius:10px;cursor:pointer;font-family:'Consolas',monospace;font-size:14px;color:var(--text-main);transition:.15s;word-break:break-all}
+.hist-item:hover{background:var(--key-bg)}
 canvas{margin-top:18px;width:100%;height:260px;border-radius:14px;background:var(--chart-bg);display:none;animation:appear .35s ease both}
 .footer{margin-top:20px;text-align:center;font-size:12px;color:var(--text-soft)}
 .overlay{position:fixed;inset:0;background:rgba(15,12,41,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;justify-content:center;align-items:center;z-index:100;padding:14px}
@@ -88,17 +93,17 @@ canvas{margin-top:18px;width:100%;height:260px;border-radius:14px;background:var
 .key.fn,.key.del,
 .ckey.op,.ckey.clr,.ckey.eq,
 button.solve,.menu-item,.menu-btn,
-.custom-btn,.theme-btn{
+.custom-btn,.theme-btn,.hist-clear{
   transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s ease,background .25s ease,color .25s ease;
   animation:pop-in .45s cubic-bezier(.34,1.56,.64,1) both;
 }
 @keyframes pop-in{from{opacity:0;transform:translateY(10px) scale(.85)}to{opacity:1;transform:translateY(0) scale(1)}}
 .key.fn:hover,.ckey.op:hover,.ckey.clr:hover,
 button.solve:hover,.menu-item:hover,.menu-btn:hover,
-.custom-btn:hover,.theme-btn:hover{transform:translateY(-2px) scale(1.06);box-shadow:var(--glow)}
+.custom-btn:hover,.theme-btn:hover,.hist-clear:hover{transform:translateY(-2px) scale(1.06);box-shadow:var(--glow)}
 .key.fn:active,.ckey.op:active,.ckey.clr:active,
 button.solve:active,.menu-item:active,.menu-btn:active,
-.custom-btn:active,.theme-btn:active{transform:scale(.92);box-shadow:none}
+.custom-btn:active,.theme-btn:active,.hist-clear:active{transform:scale(.92);box-shadow:none}
 .key.fn:nth-of-type(1){animation-delay:.02s}
 .key.fn:nth-of-type(2){animation-delay:.05s}
 .key.fn:nth-of-type(3){animation-delay:.08s}
@@ -137,7 +142,7 @@ button.solve:active,.menu-item:active,.menu-btn:active,
         <button class="menu-item" data-open="ai"><span class="ico">🤖</span>Спросить у ИИ-ассистента</button>
       </div>
     </div>
-    <p class="subtitle">Напишите уравнение — Allator сам его разберёт и решит</p>
+    <p class="subtitle">Уравнение, неравенство или система через ; — Allator разберёт и решит</p>
 
     <div class="panel" id="panel">
       <div class="panel-title">Фон — 10 вариантов</div>
@@ -155,17 +160,22 @@ button.solve:active,.menu-item:active,.menu-btn:active,
     <div class="keypad">
       <button class="key" data-ins="7">7</button><button class="key" data-ins="8">8</button><button class="key" data-ins="9">9</button><button class="key" data-ins="÷">÷</button><button class="key" data-ins="(">(</button><button class="key del" data-del="1">⌫</button>
       <button class="key" data-ins="4">4</button><button class="key" data-ins="5">5</button><button class="key" data-ins="6">6</button><button class="key" data-ins="×">×</button><button class="key" data-ins=")">)</button><button class="key" data-ins="=">=</button>
-      <button class="key" data-ins="1">1</button><button class="key" data-ins="2">2</button><button class="key" data-ins="3">3</button><button class="key" data-ins="−">−</button><button class="key" data-ins="x^">x^</button><button class="key" data-ins="x">x</button>
+      <button class="key" data-ins="1">1</button><button class="key" data-ins="2">2</button><button class="key" data-ins="3">3</button><button class="key" data-ins="−">−</button><button class="key" data-ins="^">x^</button><button class="key" data-ins="x">x</button>
       <button class="key" data-ins="0">0</button><button class="key" data-ins=",">,</button><button class="key" data-ins="+">+</button><button class="key fn" data-ins="√(">√</button><button class="key fn" data-ins="sin(">sin</button><button class="key fn" data-ins="cos(">cos</button>
       <button class="key fn" data-ins="tg(">tg</button><button class="key fn" data-ins="π">π</button><button class="key fn" data-ins="ln(">ln</button><button class="key fn" data-ins="log(">log</button><button class="key fn" data-ins="abs(">|a|</button><button class="key fn" data-clear="1">Очистить</button>
+      <button class="key fn" data-ins=";" style="grid-column:span 2">;</button><button class="key fn" data-ins="<">&lt;</button><button class="key fn" data-ins=">">&gt;</button><button class="key fn" data-ins="≤">≤</button><button class="key fn" data-ins="≥">≥</button>
     </div>
 
     <div class="examples">
-      <button class="ex">x^2 - 5x + 6 = 0</button><button class="ex">2x + 3 = 5</button><button class="ex">x^3 - 6x^2 + 11x - 6 = 0</button><button class="ex">(x+1)(x-3) = 0</button><button class="ex">x/2 + 1 = x/3 - 2</button><button class="ex">sin(x) = 0.5</button><button class="ex">2^x = 16</button>
+      <button class="ex">x^2 - 5x + 6 = 0</button><button class="ex">2x + 3 = 5</button><button class="ex">x^2 - 4 > 0</button><button class="ex">x^2 - 2x ≤ 3</button><button class="ex">2x + 3 = 5; x^2 = 9</button><button class="ex">sin(x) = 0.5</button><button class="ex">2^x = 16</button>
     </div>
 
     <div class="error" id="err"></div>
     <div class="result" id="result"></div>
+    <div class="history" id="historyBox">
+      <div class="hist-head"><div class="panel-title" style="margin:0">История вычислений</div><button class="hist-clear" id="histClear">Очистить</button></div>
+      <div id="histList"></div>
+    </div>
     <canvas id="chart" width="540" height="300"></canvas>
 
     <div class="footer">Сайт создали: giver | uno</div>
@@ -331,43 +341,217 @@ const ctx=chart.getContext('2d');
 function fmt(x){if(Number.isInteger(x))return x.toString();return(+x.toFixed(4)).toString()}
 function polyStr(c){const parts=[];for(let i=c.length-1;i>=0;i--){if(Math.abs(c[i])<1e-12)continue;const s=c[i]<0?'− ':(parts.length?'+ ':'');const a=Math.abs(c[i]);
   if(i===0)parts.push(s+fmt(a));else if(i===1)parts.push(s+(a===1?'':fmt(a))+'x');else parts.push(s+(a===1?'':fmt(a))+'x^'+i)}return parts.length?parts.join(' '):'0'}
+
+/* ===== Решение уравнения: возвращает шаги, ответ, функцию и корни ===== */
+function solveEq(L,R){
+  const F={t:'op',op:'-',l:L,r:R};
+  const f=x=>evalNode(F,x);
+  const steps=[];let answer='';let roots=[];
+  const poly=toPoly(F,8);
+  if(poly){
+    while(poly.length>1&&Math.abs(poly[poly.length-1])<1e-12)poly.pop();
+    const deg=poly.length-1;
+    steps.push('Переносим всё в левую часть: '+polyStr(poly)+' = 0');
+    if(deg===0){
+      answer=Math.abs(poly[0])<1e-12?'Верно при любом x':'Решений нет';
+    }
+    else if(deg===1){
+      const x=-poly[0]/poly[1];
+      steps.push('Это линейное уравнение: x = '+fmt(-poly[0])+' / '+fmt(poly[1]));
+      answer='x = '+fmt(x);roots=[x];
+    }
+    else if(deg===2){
+      const a=poly[2],b=poly[1],c=poly[0];const D=b*b-4*a*c;
+      steps.push('Дискриминант: D = b² − 4ac = '+fmt(b*b)+' − '+fmt(4*a*c)+' = '+fmt(D));
+      if(D>0){
+        const x1=(-b+Math.sqrt(D))/(2*a),x2=(-b-Math.sqrt(D))/(2*a);
+        steps.push('D > 0 — два корня');
+        steps.push('Теорема Виета: x₁ + x₂ = '+fmt(-b/a)+' ; x₁ · x₂ = '+fmt(c/a));
+        steps.push('Проверка Виета: '+fmt(x1+x2)+' = '+fmt(-b/a)+' ; '+fmt(x1*x2)+' = '+fmt(c/a));
+        answer='x₁ = '+fmt(x1)+', x₂ = '+fmt(x2);roots=[x1,x2];
+      }
+      else if(Math.abs(D)<1e-12){
+        const x=-b/(2*a);
+        steps.push('D = 0 — один корень');
+        steps.push('Теорема Виета: x₁ + x₂ = '+fmt(-b/a)+' ; x₁ · x₂ = '+fmt(c/a));
+        answer='x = '+fmt(x);roots=[x];
+      }
+      else{
+        const re=-b/(2*a),im=Math.sqrt(-D)/(2*a);
+        steps.push('D < 0 — действительных корней нет');
+        steps.push('Теорема Виета всё равно работает: x₁ + x₂ = '+fmt(-b/a)+' ; x₁ · x₂ = '+fmt(c/a));
+        answer='x = '+fmt(re)+' ± '+fmt(Math.abs(im))+'i';
+      }
+    }
+    else{
+      roots=findRoots(f);
+      if(roots.length){steps.push('Уравнение степени '+deg+' — находим корни численно');answer='x ≈ '+roots.map(r=>(+r.toFixed(6)).toString()).join(', ')}
+      else{steps.push('Уравнение степени '+deg);answer='Действительных корней не найдено'}
+    }
+  }else{
+    steps.push('Уравнение с функциями — решаем численно');
+    roots=findRoots(f);
+    if(roots.length){answer='x ≈ '+roots.map(r=>(+r.toFixed(6)).toString()).join(',  ');steps.push('Найдено корней: '+roots.length+' (в диапазоне поиска)')}
+    else answer='Действительных корней не найдено (возможно, их нет или они далеко)';
+  }
+  return {steps,answer,f,roots};
+}
+
+/* ===== Решение неравенства ===== */
+function solveIneq(L,R,rel){
+  const F={t:'op',op:'-',l:L,r:R};
+  const f=x=>evalNode(F,x);
+  const steps=[];
+  const relTxt={'>':'>','<':'<','>=':'≥','<=':'≤'}[rel];
+  const closed=(rel==='>='||rel==='<=');
+  const poly=toPoly(F,8);
+  let roots=[];
+  if(poly){
+    while(poly.length>1&&Math.abs(poly[poly.length-1])<1e-12)poly.pop();
+    const deg=poly.length-1;
+    steps.push('Переносим всё в левую часть: '+polyStr(poly)+' '+relTxt+' 0');
+    if(deg<=0){
+      const v=poly[0]||0;
+      const ok=rel==='>'?v>0:rel==='<'?v<0:rel==='>='?v>=0:v<=0;
+      return {steps,answer:ok?'x ∈ (−∞; +∞) — верно при любом x':'нет решений',f,roots:[]};
+    }
+    if(deg===1){
+      roots=[-poly[0]/poly[1]];
+      steps.push('Критическая точка: x = '+fmt(roots[0]));
+    }else if(deg===2){
+      const a=poly[2],b=poly[1],c=poly[0];const D=b*b-4*a*c;
+      steps.push('Дискриминант: D = '+fmt(D));
+      if(D>0)roots=[(-b-Math.sqrt(D))/(2*a),(-b+Math.sqrt(D))/(2*a)];
+      else if(Math.abs(D)<1e-12)roots=[-b/(2*a)];
+    }else{
+      roots=findRoots(f);
+      steps.push('Находим корни численно (приближённо)');
+    }
+  }else{
+    steps.push('Неравенство с функциями — анализируем численно');
+    roots=findRoots(f);
+  }
+  roots=roots.slice().sort((p,q)=>p-q).filter((r,i,arr)=>i===0||Math.abs(r-arr[i-1])>1e-6);
+  steps.push('Критические точки: '+(roots.length?roots.map(r=>fmt(r)).join(', '):'нет'));
+  steps.push('Проверяем знак на каждом интервале:');
+  const edges=[-Infinity,...roots,Infinity];
+  const sols=[];
+  for(let i=0;i<edges.length-1;i++){
+    const a=edges[i],b=edges[i+1];
+    const mid=a===-Infinity?(b===Infinity?0:b-1):(b===Infinity?a+1:(a+b)/2);
+    const v=f(mid);
+    if(!isFinite(v))continue;
+    const good=rel==='>'?v>0:rel==='<'?v<0:rel==='>='?v>=0:v<=0;
+    const aTxt=a===-Infinity?'−∞':fmt(a);
+    const bTxt=b===Infinity?'+∞':fmt(b);
+    steps.push('интервал ('+aTxt+'; '+bTxt+'): пробуем x = '+fmt(mid)+' → '+fmt(v)+' '+relTxt+' 0 '+(good?'✓':'✗'));
+    if(good)sols.push([a,b]);
+  }
+  let answer;
+  if(sols.length===1&&sols[0][0]===-Infinity&&sols[0][1]===Infinity){
+    answer='x ∈ (−∞; +∞)'+(closed?'':'')+''+(roots.length&&closed?', а также x = '+roots.map(fmt).join(', '):'');
+  }else if(sols.length){
+    answer='x ∈ '+sols.map(([a,b])=>{
+      const lb=a===-Infinity?'(':(closed?'[':'(');
+      const rb=b===Infinity?')':(closed?']':')');
+      return lb+fmt(a)+'; '+fmt(b)+rb;
+    }).join(' ∪ ');
+  }else if(closed&&roots.length){
+    answer='x = '+roots.map(fmt).join(', ');
+  }else{
+    answer='нет решений';
+  }
+  return {steps,answer,f,roots};
+}
+
+/* ===== Система уравнений: общий корень ===== */
+function solveSystem(chunks){
+  const steps=['Система из '+chunks.length+' уравнений — ищем общие корни'];
+  const perRoots=[];
+  let firstF=x=>0;
+  for(const ch of chunks){
+    if(/(<=|>=|<|>|≤|≥)/.test(ch))throw new Error('в системе должны быть уравнения со знаком «=», без неравенств');
+    const eqParts=ch.split('=');
+    if(eqParts.length!==2)throw new Error('в каждом уравнении системы нужен ровно один знак «=»');
+    const L=parse(tokenize(eqParts[0])),R=parse(tokenize(eqParts[1]));
+    if(!hasX(L)&&!hasX(R))throw new Error('в уравнении системы нет переменной x');
+    const r=solveEq(L,R);
+    steps.push('▪ '+ch+' → '+(r.roots.length?r.roots.map(x=>fmt(x)).join(', '):'нет корней'));
+    perRoots.push(r.roots);
+    if(perRoots.length===1)firstF=r.f;
+  }
+  const common=perRoots[0].filter(x=>perRoots.every(rs=>rs.some(y=>Math.abs(y-x)<1e-4)))
+    .filter((x,i,arr)=>arr.findIndex(y=>Math.abs(y-x)<1e-6)===i);
+  const answer=common.length?'Общий корень системы: x = '+common.map(fmt).join(', '):'Общих корней нет';
+  steps.push(common.length?'Пересечение решений дало '+common.length+' корень(ней)':'Множества корней не пересекаются');
+  return {steps,answer,f:firstF,roots:common};
+}
+
+/* ===== Разбор ввода: уравнение / неравенство / система ===== */
+function solveOne(str){
+  const norm=str.replace(/≤/g,'<=').replace(/≥/g,'>=');
+  const m=norm.match(/(<=|>=|<|>)/);
+  if(m){
+    const parts=norm.split(/(<=|>=|<|>)/);
+    if(parts.length!==3)throw new Error('нужен ровно один знак сравнения');
+    const L=parse(tokenize(parts[0])),R=parse(tokenize(parts[2]));
+    if(!hasX(L)&&!hasX(R))throw new Error('в неравенстве нет переменной x');
+    return solveIneq(L,R,parts[1]);
+  }
+  const eqParts=norm.split('=');
+  if(eqParts.length!==2)throw new Error('нужен ровно один знак «=»');
+  const L=parse(tokenize(eqParts[0])),R=parse(tokenize(eqParts[1]));
+  if(!hasX(L)&&!hasX(R))throw new Error('в уравнении нет переменной x');
+  return solveEq(L,R);
+}
+
 function solve(){
   err.style.display='none';result.style.display='none';chart.style.display='none';
   const raw=eqInput.value.trim();if(!raw)return;
   try{
-    const eqParts=raw.split('=');
-    if(eqParts.length!==2)throw new Error('нужен ровно один знак «=»');
-    const L=parse(tokenize(eqParts[0])),R=parse(tokenize(eqParts[1]));
-    if(!hasX(L)&&!hasX(R))throw new Error('в уравнении нет переменной x');
-    const F={t:'op',op:'-',l:L,r:R};const f=x=>evalNode(F,x);
-    const steps=[];let answer='';
-    const poly=toPoly(F,8);
-    if(poly){
-      while(poly.length>1&&Math.abs(poly[poly.length-1])<1e-12)poly.pop();
-      const deg=poly.length-1;
-      steps.push('Переносим всё в левую часть: '+polyStr(poly)+' = 0');
-      if(deg===0){answer=Math.abs(poly[0])<1e-12?'Верно при любом x':'Решений нет'}
-      else if(deg===1){const x=-poly[0]/poly[1];steps.push('Это линейное уравнение: x = '+fmt(-poly[0])+' / '+fmt(poly[1]));answer='x = '+fmt(x);drawPlot(f,[x])}
-      else if(deg===2){const a=poly[2],b=poly[1],c=poly[0];const D=b*b-4*a*c;
-        steps.push('Дискриминант: D = b² − 4ac = '+fmt(b*b)+' − '+fmt(4*a*c)+' = '+fmt(D));
-        if(D>0){const x1=(-b+Math.sqrt(D))/(2*a),x2=(-b-Math.sqrt(D))/(2*a);steps.push('D > 0 — два корня');answer='x₁ = '+fmt(x1)+', x₂ = '+fmt(x2);drawPlot(f,[x1,x2])}
-        else if(Math.abs(D)<1e-12){const x=-b/(2*a);steps.push('D = 0 — один корень');answer='x = '+fmt(x);drawPlot(f,[x])}
-        else{const re=-b/(2*a),im=Math.sqrt(-D)/(2*a);steps.push('D < 0 — действительных корней нет');answer='x = '+fmt(re)+' ± '+fmt(Math.abs(im))+'i';drawPlot(f,[])}}
-      else{const roots=findRoots(f);
-        if(roots.length){steps.push('Уравнение степени '+deg+' — находим корни численно');answer='x ≈ '+roots.map(r=>(+r.toFixed(6)).toString()).join(', ')}
-        else{steps.push('Уравнение степени '+deg);answer='Действительных корней не найдено'}
-        drawPlot(f,roots)}
-    }else{
-      steps.push('Уравнение с функциями — решаем численно');
-      const roots=findRoots(f);
-      if(roots.length){answer='x ≈ '+roots.map(r=>(+r.toFixed(6)).toString()).join(',  ');steps.push('Найдено корней: '+roots.length+' (в диапазоне поиска)')}
-      else answer='Действительных корней не найдено (возможно, их нет или они далеко)';
-      drawPlot(f,roots);
-    }
-    result.innerHTML='<div class="steps">'+steps.map(s=>'<div>'+s+'</div>').join('')+'</div><div class="answer">'+answer+'</div>';
+    const chunks=raw.split(';').map(t=>t.trim()).filter(Boolean);
+    const res=chunks.length>1?solveSystem(chunks):solveOne(raw);
+    result.innerHTML='<div class="steps">'+res.steps.map(s=>'<div>'+s+'</div>').join('')+'</div><div class="answer">'+res.answer+'</div>';
     result.style.display='block';
-  }catch(e){err.textContent='Не получилось разобрать уравнение: '+e.message;err.style.display='block'}
+    addHistory(raw);
+    drawPlot(res.f,res.roots||[]);
+  }catch(e){err.textContent='Не получилось разобрать: '+e.message;err.style.display='block'}
 }
+
+/* ===== История вычислений ===== */
+const HIST_KEY='allator-history';
+let history=[];
+try{history=JSON.parse(localStorage.getItem(HIST_KEY)||'[]')}catch(e){history=[]}
+function renderHistory(){
+  const box=document.getElementById('historyBox');
+  const list=document.getElementById('histList');
+  if(!history.length){box.style.display='none';return}
+  box.style.display='block';
+  list.innerHTML='';
+  history.forEach(h=>{
+    const d=document.createElement('div');
+    d.className='hist-item';
+    const sp=document.createElement('span');
+    sp.textContent=h;
+    d.appendChild(sp);
+    d.onclick=()=>{eqInput.value=h;solve();window.scrollTo({top:0,behavior:'smooth'})};
+    list.appendChild(d);
+  });
+}
+function addHistory(text){
+  if(history[0]===text)return;
+  history=history.filter(h=>h!==text);
+  history.unshift(text);
+  if(history.length>30)history.length=30;
+  try{localStorage.setItem(HIST_KEY,JSON.stringify(history))}catch(e){}
+  renderHistory();
+}
+document.getElementById('histClear').onclick=()=>{
+  history=[];try{localStorage.removeItem(HIST_KEY)}catch(e){}
+  renderHistory();
+};
+renderHistory();
+
 btn.onclick=solve;
 eqInput.addEventListener('keydown',e=>{if(e.key==='Enter')solve()});
 document.querySelectorAll('.key[data-ins]').forEach(k=>{
@@ -407,9 +591,7 @@ document.querySelectorAll('.menu-item[data-open]').forEach(item=>{
     menuBtn.classList.remove('active');
     if(what==='calc'){calcOverlay.classList.add('open');calcDisplay.focus()}
     else if(what==='chem'){chemOverlay.classList.add('open');chemInput.focus()}
-    else if(what==='ai'){
-      window.open('https://alice.yandex.ru/','_blank');
-    }
+    else if(what==='ai'){window.open('https://alice.yandex.ru/','_blank')}
     else if(what==='allator'){
       calcOverlay.classList.remove('open');
       chemOverlay.classList.remove('open');
