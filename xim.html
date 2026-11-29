@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#667eea">
+<title>Химический калькулятор</title>
+<style>
+:root{--bg-grad-1:#667eea;--bg-grad-2:#764ba2;--card-bg:rgba(255,255,255,0.95);--text-main:#2d2a4a;--text-soft:#7a7699;--accent:#667eea;--accent-dark:#4a3f8f;--input-border:#e0ddef;--input-bg:#fff;--result-bg:#f8f7ff;--key-bg:#f0eefc;--key-bg-active:#667eea;--key-fn-bg:#e8f4fd;--key-fn-text:#2b7bc0;--key-del-bg:#fdecea;--key-del-text:#d63031;--err-bg:#fdecea;--err-text:#d63031;--ok-text:#1e9e5a;--grid-line:#eeeafc;--axis-line:#c8c4e8;--chart-bg:#fdfdff;--root-dot:#e17055;--divider:#d5d0f0;--shadow:0 20px 60px rgba(30,20,80,0.35);--glow:0 0 30px rgba(102,126,234,0.4)}
+[data-theme="dark"]{--card-bg:rgba(30,28,52,0.95);--text-main:#eceaff;--text-soft:#9a94c4;--accent:#8b93ff;--accent-dark:#b3b8ff;--input-border:#3d3968;--input-bg:#262347;--result-bg:#262347;--key-bg:#34305e;--key-bg-active:#667eea;--key-fn-bg:#2a3f5e;--key-fn-text:#7fc3ff;--key-del-bg:#4e2a35;--key-del-text:#ff8a94;--err-bg:#4e2a35;--err-text:#ff8a94;--ok-text:#5ce08f;--grid-line:#2e2a52;--axis-line:#4a4578;--chart-bg:#221f40;--root-dot:#ff8a5c;--divider:#3d3968;--shadow:0 20px 60px rgba(0,0,0,0.6);--glow:0 0 40px rgba(102,126,234,0.25)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{overflow-x:hidden;width:100%;max-width:100vw}
+body{font-family:'Segoe UI',sans-serif;min-height:100vh;min-height:100dvh;background:linear-gradient(135deg,var(--bg-grad-1) 0%,var(--bg-grad-2) 100%);background-attachment:fixed;transition:background .5s;padding:16px;color:var(--text-main)}
+.blob{position:fixed;border-radius:50%;filter:blur(60px);opacity:.45;pointer-events:none;z-index:0;animation:float 14s ease-in-out infinite alternate}
+.blob-1{width:300px;height:300px;background:rgba(255,119,198,.5);top:-80px;left:-80px}
+.blob-2{width:260px;height:260px;background:rgba(56,232,234,.4);bottom:-60px;right:-60px;animation-delay:-7s}
+@keyframes float{from{transform:translate(0,0) scale(1)}to{transform:translate(40px,30px) scale(1.15)}}
+.layout{position:relative;z-index:1;display:flex;flex-direction:column;max-width:1280px;margin:0 auto;gap:14px;align-items:stretch}
+.col-c{order:1}.col-l{order:2}.col-r{order:3}
+@media(min-width:1100px){
+  .layout{display:grid;grid-template-columns:300px minmax(440px,600px) 300px;justify-content:center;align-items:start}
+  .col-l{order:0}.col-c{order:1}.col-r{order:2}
+  .col-l,.col-r{position:sticky;top:16px}
+}
+.card{background:var(--card-bg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.3);border-radius:28px;box-shadow:var(--shadow);width:100%;padding:20px;animation:appear .5s ease both;transition:background .4s;max-width:100%}
+.side{display:flex;flex-direction:column;gap:14px}
+@keyframes appear{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px;position:relative}
+h1{color:var(--accent-dark);font-size:18px;letter-spacing:.3px;font-weight:700;text-shadow:0 2px 4px rgba(0,0,0,0.1);flex:1;text-align:center;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;user-select:none;pointer-events:none}
+h1 img{width:28px;height:28px;object-fit:contain;border-radius:6px;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.15));flex-shrink:0}
+h1 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top-controls{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.theme-toggle{position:relative;width:56px;height:30px;border:none;border-radius:999px;background:var(--key-bg);cursor:pointer;padding:3px;transition:.35s cubic-bezier(.34,1.56,.64,1);box-shadow:inset 0 2px 4px rgba(0,0,0,0.1),0 2px 8px rgba(0,0,0,0.1);overflow:hidden;flex-shrink:0}
+.theme-toggle::before{content:'';position:absolute;inset:0;border-radius:999px;background:linear-gradient(135deg,#ffd89b,#19547b);opacity:0;transition:opacity .35s}
+[data-theme="dark"] .theme-toggle::before{opacity:1}
+.theme-toggle .toggle-knob{position:relative;z-index:1;width:24px;height:24px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;transition:.35s cubic-bezier(.34,1.56,.64,1);box-shadow:0 2px 6px rgba(0,0,0,0.2);transform:translateX(0)}
+[data-theme="dark"] .theme-toggle .toggle-knob{transform:translateX(26px);background:#1a1a2e}
+.theme-toggle .toggle-knob img{width:16px;height:16px;object-fit:contain;transition:.35s}
+.theme-toggle .icon-sun{position:absolute}
+.theme-toggle .icon-moon{position:absolute;opacity:0}
+[data-theme="dark"] .theme-toggle .icon-sun{opacity:0}
+[data-theme="dark"] .theme-toggle .icon-moon{opacity:1}
+.menu-btn{border:none;background:var(--key-bg);border-radius:12px;width:38px;height:30px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;transition:.25s;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.1);padding:0}
+.menu-btn span{display:block;width:16px;height:2px;background:var(--accent-dark);border-radius:2px;transition:.3s cubic-bezier(.34,1.56,.64,1);transform-origin:center}
+.menu-btn.active span:nth-child(1){transform:translateY(5px) rotate(45deg)}
+.menu-btn.active span:nth-child(2){opacity:0;transform:scaleX(0)}
+.menu-btn.active span:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
+.menu{position:absolute;top:52px;left:0;min-width:260px;max-width:calc(100vw - 40px);background:var(--card-bg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.3);border-radius:16px;box-shadow:var(--shadow);padding:10px;display:none;z-index:70;animation:slide-left .3s cubic-bezier(.34,1.56,.64,1) both}
+.menu.open{display:block}
+@keyframes slide-left{from{opacity:0;transform:translateX(-20px) scale(.95)}to{opacity:1;transform:translateX(0) scale(1)}}
+.menu-item{display:flex;align-items:center;gap:12px;width:100%;border:none;background:transparent;color:var(--text-main);font-size:14px;font-weight:600;text-align:left;padding:12px;border-radius:12px;cursor:pointer;transition:.2s;text-decoration:none}
+.menu-item:hover{background:var(--key-bg);transform:translateX(4px)}
+.menu-item .ico{width:26px;height:26px;flex-shrink:0;border-radius:8px;overflow:hidden;background:var(--key-bg);display:flex;align-items:center;justify-content:center}
+.menu-item .ico img{width:100%;height:100%;object-fit:contain}
+.input-row{display:flex;gap:8px}
+#eq{flex:1;min-width:0;padding:12px 10px;border:2px solid var(--input-border);border-radius:14px;background:var(--input-bg);color:var(--text-main);font-size:16px;font-family:'Consolas',monospace;outline:none;transition:.25s;width:100%}
+#eq:focus{border-color:var(--accent);box-shadow:var(--glow)}
+#eq::placeholder{color:var(--text-soft)}
+button.solve{padding:12px 16px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--btn-grad-1,#667eea),var(--btn-grad-2,#764ba2));color:#fff;font-size:15px;font-weight:600;cursor:pointer;transition:.2s;white-space:nowrap;box-shadow:0 6px 18px rgba(102,126,234,.45);flex-shrink:0}
+button.solve:active{transform:scale(.97)}
+.mode-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.mode-tab{flex:1;min-width:90px;padding:10px 8px;border:1px solid var(--divider);background:var(--key-bg);color:var(--accent-dark);border-radius:12px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s;text-align:center}
+.mode-tab.active{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:var(--glow)}
+.mode-tab:hover:not(.active){background:var(--key-fn-bg);color:var(--key-fn-text)}
+.keypad{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:12px}
+.key{background:var(--key-bg);color:var(--accent-dark);border:none;border-radius:10px;padding:11px 0;font-size:15px;font-weight:600;font-family:'Consolas',monospace;cursor:pointer;transition:.15s;user-select:none;min-width:0;overflow:hidden}
+.key:active{background:var(--key-bg-active);color:#fff;transform:scale(.93)}
+.key.fn{background:var(--key-fn-bg);color:var(--key-fn-text)}
+.key.del{background:var(--key-del-bg);color:var(--key-del-text)}
+@media(max-width:380px){
+  body{padding:10px}
+  .card{padding:14px;border-radius:22px}
+  h1{font-size:14px;gap:5px}
+  h1 img{width:22px;height:22px}
+  .top-bar{gap:6px;margin-bottom:12px}
+  .theme-toggle{width:46px;height:26px;padding:2px}
+  .theme-toggle .toggle-knob{width:22px;height:22px}
+  [data-theme="dark"] .theme-toggle .toggle-knob{transform:translateX(20px)}
+  .theme-toggle .toggle-knob img{width:13px;height:13px}
+  .menu-btn{width:34px;height:28px}
+  .menu-btn span{width:14px}
+  .menu{left:0;min-width:220px;max-width:calc(100vw - 28px)}
+  .menu-item{font-size:13px;padding:10px;gap:10px}
+  .menu-item .ico{width:22px;height:22px}
+  #eq{font-size:14px;padding:10px 8px}
+  button.solve{padding:10px 12px;font-size:13px}
+  .keypad{gap:3px}
+  .key{font-size:13px;padding:9px 0}
+  .mode-tab{font-size:12px;padding:8px 4px}
+}
+@media(min-width:381px) and (max-width:600px){
+  .card{padding:18px}
+  h1{font-size:17px}
+  h1 img{width:26px;height:26px}
+  .key{font-size:14px;padding:10px 0}
+}
+@media(min-width:1100px){
+  .keypad{grid-template-columns:repeat(6,1fr)}
+  h1{font-size:22px}
+  h1 img{width:32px;height:32px}
+}
+.error{color:var(--err-text);background:var(--err-bg);margin-top:14px;display:none;font-size:14px;border-radius:10px;padding:10px 14px;animation:shake .4s ease;word-break:break-word}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.result{margin-top:22px;background:var(--result-bg);border-radius:14px;padding:16px;display:none;line-height:1.7;color:var(--text-main);font-size:15px;overflow-x:auto;animation:appear .35s ease both;word-break:break-word}
+.result .steps div{margin:4px 0}
+.result .answer{margin-top:10px;padding-top:10px;border-top:1px dashed var(--divider);font-size:19px;font-weight:700;color:var(--accent);word-break:break-word}
+.copy-btn{margin-top:12px;padding:8px 16px;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
+.copy-btn:hover{background:var(--accent);color:#fff}
+.widget{background:var(--result-bg);border-radius:14px;padding:14px 16px}
+.w-head{display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none}
+.w-head .panel-title{margin:0}
+.w-arrow{color:var(--text-soft);transition:transform .25s;font-size:14px;flex-shrink:0}
+.widget.collapsed .w-body{display:none}
+.widget.collapsed .w-arrow{transform:rotate(-90deg)}
+.w-body{margin-top:12px}
+.panel-title{font-size:13px;font-weight:700;color:var(--text-soft);text-transform:uppercase;letter-spacing:.5px;margin:6px 0 10px}
+.t-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.t-opt{border:1px solid var(--divider);background:var(--key-bg);color:var(--accent-dark);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
+.t-opt.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.t-eq{font-family:'Consolas',monospace;font-size:16px;font-weight:700;color:var(--accent-dark);padding:12px;background:var(--input-bg);border-radius:10px;margin-bottom:10px;min-height:48px;display:flex;align-items:center;word-break:break-all}
+.t-row2{display:flex;gap:8px;flex-wrap:wrap}
+.t-in{flex:1;min-width:120px;padding:10px 12px;border:2px solid var(--input-border);border-radius:10px;background:var(--input-bg);color:var(--text-main);font-size:16px;font-family:'Consolas',monospace;outline:none}
+.t-in:focus{border-color:var(--accent)}
+.t-feed{min-height:22px;margin-top:8px;font-size:14px;font-weight:600}
+.t-feed.ok{color:var(--ok-text)}.t-feed.bad{color:var(--err-text)}
+.t-score{margin-top:8px;font-size:13px;color:var(--text-soft)}
+.t-score b{color:var(--accent-dark)}
+details{margin-bottom:8px;border-bottom:1px dashed var(--divider);padding-bottom:6px}
+details:last-child{border-bottom:none}
+summary{cursor:pointer;font-weight:700;color:var(--accent-dark);font-size:14px;padding:6px 0;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:'▸ ';transition:.2s}
+details[open] summary::before{content:'▾ '}
+.ref-body{padding:6px 2px 10px;font-size:13px;line-height:1.9;color:var(--text-main)}
+.ref-body code{font-family:'Consolas',monospace;background:var(--key-bg);padding:1px 7px;border-radius:6px;white-space:nowrap}
+select.sel{padding:10px;border:2px solid var(--input-border);border-radius:10px;background:var(--input-bg);color:var(--text-main);font-size:14px;outline:none;flex:1;min-width:60px}
+.c-row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.c-row .c-arrow{color:var(--text-soft);font-weight:700}
+.c-row input{width:80px;flex-shrink:0;padding:10px;border:2px solid var(--input-border);border-radius:10px;background:var(--input-bg);color:var(--text-main);font-size:16px;font-family:'Consolas',monospace;outline:none}
+.c-row input:focus{border-color:var(--accent)}
+.conv-res{margin-top:12px;font-size:16px;font-weight:700;color:var(--accent-dark);font-family:'Consolas',monospace;word-break:break-all;line-height:1.6}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.st{text-align:center;background:var(--key-bg);border-radius:12px;padding:10px 4px;transition:.25s}
+.st:hover{transform:translateY(-2px)}
+.st-num{font-size:20px;font-weight:800;color:var(--accent-dark);word-break:break-word}
+.st-lbl{font-size:11px;color:var(--text-soft);margin-top:2px}
+.overlay{position:fixed;inset:0;background:rgba(15,12,41,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;justify-content:center;align-items:center;z-index:100;padding:14px}
+.overlay.open{display:flex}
+.modal{background:var(--card-bg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.25);border-radius:20px;box-shadow:var(--shadow);width:100%;max-width:400px;padding:16px;animation:appear .3s ease both;max-height:92vh;overflow-y:auto}
+.m-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.m-head span{font-weight:700;color:var(--accent-dark);font-size:16px}
+.m-close{border:none;background:var(--key-del-bg);color:var(--key-del-text);border-radius:999px;width:30px;height:30px;font-size:15px;cursor:pointer;line-height:1}
+.hist-item{display:flex;align-items:center;padding:9px 10px;border-radius:10px;cursor:pointer;font-family:'Consolas',monospace;font-size:14px;color:var(--text-main);transition:.15s;word-break:break-all}
+.hist-item:hover{background:var(--key-bg)}
+.hist-empty{padding:14px;color:var(--text-soft);font-size:14px;text-align:center}
+.hist-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.hist-clear{border:none;background:var(--key-del-bg);color:var(--key-del-text);border-radius:8px;padding:5px 12px;font-size:11px;font-weight:600;cursor:pointer;flex-shrink:0}
+.toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,20px);opacity:0;background:var(--accent-dark);color:#fff;padding:10px 20px;border-radius:999px;font-size:14px;font-weight:600;pointer-events:none;transition:.3s;z-index:200;box-shadow:var(--shadow)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.el-badge{display:inline-block;background:var(--key-fn-bg);color:var(--key-fn-text);padding:2px 8px;border-radius:6px;font-family:'Consolas',monospace;font-weight:700;margin:2px}
+.key.fn,.key.del,
+button.solve,.menu-item,.menu-btn,
+.theme-toggle,.hist-clear,.copy-btn,.t-opt,.mode-tab{
+  transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s ease,background .25s ease,color .25s ease;
+  animation:pop-in .45s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes pop-in{from{opacity:0;transform:translateY(10px) scale(.85)}to{opacity:1;transform:translateY(0) scale(1)}}
+.key.fn:hover,.mode-tab:hover:not(.active),
+button.solve:hover,.menu-item:hover,.menu-btn:hover,
+.theme-toggle:hover,.hist-clear:hover,.copy-btn:hover,.t-opt:hover{transform:translateY(-2px) scale(1.06);box-shadow:var(--glow)}
+.key.fn:active,.mode-tab:active,
+button.solve:active,.menu-item:active,.menu-btn:active,
+.theme-toggle:active,.hist-clear:active,.copy-btn:active,.t-opt:active{transform:scale(.92);box-shadow:none}
+</style>
+</head>
+<body>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <div class="layout">
+
+    <!-- ЛЕВАЯ КОЛОНКА -->
+    <div class="side col-l">
+      <div class="card">
+        <div class="widget collapsed" id="refWidget" style="background:transparent;padding:0">
+          <div class="w-head"><span class="panel-title">📚 Справочник химика</span><span class="w-arrow">▾</span></div>
+          <div class="w-body">
+            <details open>
+              <summary>Основные константы</summary>
+              <div class="ref-body">
+                Число Авогадро: <code>Nₐ = 6,022·10²³</code><br>
+                Молярный объём (н.у.): <code>Vₘ = 22,4 л/моль</code><br>
+                Атм. давление (н.у.): <code>p = 101,325 кПа</code><br>
+                Температура (н.у.): <code>T = 273,15 К (0 °C)</code><br>
+                Универс. газ. пост.: <code>R = 8,314 Дж/(моль·К)</code>
+              </div>
+            </details>
+            <details>
+              <summary>Основные формулы</summary>
+              <div class="ref-body">
+                <code>n = m / M</code> — количество вещества<br>
+                <code>N = n · Nₐ</code> — число частиц<br>
+                <code>V(газ) = n · Vₘ</code> — объём газа (н.у.)<br>
+                <code>w = m(эл) / M(в-ва)</code> — массовая доля<br>
+                <code>ρ = m / V</code> — плотность<br>
+                <code>c = n / V</code> — молярная концентрация
+              </div>
+            </details>
+            <details>
+              <summary>Типы реакций</summary>
+              <div class="ref-body">
+                Соединение: <code>A + B → AB</code><br>
+                Разложение: <code>AB → A + B</code><br>
+                Замещение: <code>A + BC → AC + B</code><br>
+                Обмен: <code>AB + CD → AD + CB</code>
+              </div>
+            </details>
+            <details>
+              <summary>Валентности</summary>
+              <div class="ref-body">
+                I: <code>H, Li, Na, K, Ag, F</code><br>
+                II: <code>O, Be, Mg, Ca, Ba, Zn</code><br>
+                III: <code>B, Al</code><br>
+                IV: <code>C, Si</code><br>
+                Переменные: <code>Fe(II,III), Cu(I,II), S(II,IV,VI), N(III,V), P(III,V)</code>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="widget" id="convWidget" style="background:transparent;padding:0">
+          <div class="w-head"><span class="panel-title">🧪 Конвертер величин</span><span class="w-arrow">▾</span></div>
+          <div class="w-body">
+            <select class="sel" id="convCat" style="width:100%">
+              <option value="mass">Масса (г ↔ кг ↔ т)</option>
+              <option value="volume">Объём (мл ↔ л ↔ м³)</option>
+              <option value="pressure">Давление (Па ↔ кПа ↔ атм)</option>
+              <option value="temp">Температура (°C ↔ K ↔ °F)</option>
+            </select>
+            <div class="c-row">
+              <input type="text" id="convVal" value="1" autocomplete="off" inputmode="decimal">
+              <select class="sel" id="convFrom"></select>
+              <span class="c-arrow">→</span>
+              <select class="sel" id="convTo"></select>
+            </div>
+            <div class="conv-res" id="convRes"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ЦЕНТРАЛЬНАЯ КОЛОНКА -->
+    <div class="col-c">
+      <div class="card">
+        <div class="top-bar">
+          <button class="menu-btn" id="menuBtn" title="Меню"><span></span><span></span><span></span></button>
+          <h1><img src="icons/chemistry.png" alt="Химия"><span>Химический калькулятор</span></h1>
+          <div class="top-controls">
+            <button class="theme-toggle" id="themeToggle" title="Переключить тему">
+              <span class="toggle-knob">
+                <img class="icon-sun" src="icons/sun.png" alt="Светлая">
+                <img class="icon-moon" src="icons/moon.png" alt="Тёмная">
+              </span>
+            </button>
+          </div>
+          <div class="menu" id="menu">
+            <a href="index.html" class="menu-item"><span class="ico"><img src="icons/calculator.png" alt="Калькулятор"></span>Калькулятор</a>
+            <a href="xim.html" class="menu-item"><span class="ico"><img src="icons/chemistry.png" alt="Химия"></span>Химический калькулятор</a>
+            <a href="fis.html" class="menu-item"><span class="ico"><img src="icons/physics.png" alt="Физика"></span>Физический калькулятор</a>
+            <a href="ai.html" class="menu-item"><span class="ico"><img src="icons/ai.png" alt="ИИ"></span>Спросить у ИИ-ассистента</a>
+          </div>
+        </div>
+
+        <div class="mode-tabs">
+          <button class="mode-tab active" data-mode="formula">🧪 Молярная масса</button>
+          <button class="mode-tab" data-mode="balance">⚖️ Уравнять реакцию</button>
+          <button class="mode-tab" data-mode="share">📊 Доля элемента</button>
+          <button class="mode-tab" data-mode="mole">🔬 Задачи на моли</button>
+        </div>
+
+        <div class="input-row" style="margin-top:14px">
+          <input type="text" id="eq" placeholder="H2SO4" autocomplete="off" autocapitalize="on" spellcheck="false">
+          <button class="solve" id="btn">Рассчитать</button>
+        </div>
+
+        <div class="keypad">
+          <button class="key" data-ins="H">H</button><button class="key" data-ins="O">O</button><button class="key" data-ins="C">C</button><button class="key" data-ins="N">N</button><button class="key" data-ins="S">S</button><button class="key del" data-del="1">⌫</button>
+          <button class="key" data-ins="Na">Na</button><button class="key" data-ins="K">K</button><button class="key" data-ins="Ca">Ca</button><button class="key" data-ins="Mg">Mg</button><button class="key" data-ins="Fe">Fe</button><button class="key" data-ins="Al">Al</button>
+          <button class="key" data-ins="Cl">Cl</button><button class="key" data-ins="P">P</button><button class="key" data-ins="Si">Si</button><button class="key" data-ins="Zn">Zn</button><button class="key" data-ins="Cu">Cu</button><button class="key" data-ins="Ag">Ag</button>
+          <button class="key" data-ins="1">1</button><button class="key" data-ins="2">2</button><button class="key" data-ins="3">3</button><button class="key" data-ins="4">4</button><button class="key" data-ins="5">5</button><button class="key" data-ins="6">6</button>
+          <button class="key" data-ins="7">7</button><button class="key" data-ins="8">8</button><button class="key" data-ins="9">9</button><button class="key" data-ins="0">0</button><button class="key" data-ins="(">(</button><button class="key" data-ins=")">)</button>
+          <button class="key fn" data-ins="+">+</button><button class="key fn" data-ins="→">→</button><button class="key fn" data-ins="=">=</button><button class="key fn" data-ins=" ">␣</button><button class="key fn" data-ins="↑">↑</button><button class="key fn" data-ins="↓">↓</button>
+          <button class="key fn" data-ins="Li">Li</button><button class="key" data-ins="Be">Be</button><button class="key" data-ins="B">B</button><button class="key" data-ins="F">F</button><button class="key" data-ins="Ba">Ba</button><button class="key fn" data-clear="1" style="grid-column:span 1">Очистить</button>
+        </div>
+
+        <div class="error" id="err"></div>
+        <div class="result" id="result"></div>
+      </div>
+    </div>
+
+    <!-- ПРАВАЯ КОЛОНКА -->
+    <div class="side col-r">
+      <div class="card">
+        <div class="widget" id="trainerWidget" style="background:transparent;padding:0">
+          <div class="w-head"><span class="panel-title">🎯 Тренажёр</span><span class="w-arrow">▾</span></div>
+          <div class="w-body">
+            <div class="t-row">
+              <button class="t-opt active" data-gen="molmass">Мол. масса</button>
+              <button class="t-opt" data-gen="balance">Уравнивание</button>
+              <button class="t-opt" data-gen="share">Доля</button>
+            </div>
+            <div class="t-eq" id="trEq">Нажми «Новый пример»</div>
+            <div class="t-row2">
+              <input type="text" class="t-in" id="trAns" placeholder="ответ" autocomplete="off">
+              <button class="solve" id="trCheck" style="padding:10px 16px;font-size:14px">Проверить</button>
+              <button class="t-opt" id="trNew" style="padding:10px 14px;white-space:nowrap">Новый</button>
+            </div>
+            <div class="t-feed" id="trFeed"></div>
+            <div class="t-score">Серия: <b id="trSeries">0</b> · Лучшая: <b id="trBest">0</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="widget" id="statsWidget" style="background:transparent;padding:0">
+          <div class="w-head"><span class="panel-title">📊 Статистика</span><span class="w-arrow">▾</span></div>
+          <div class="w-body">
+            <div class="stats-grid">
+              <div class="st"><div class="st-num" id="stTotal">0</div><div class="st-lbl">решено всего</div></div>
+              <div class="st"><div class="st-num" id="stFav">—</div><div class="st-lbl">любимый тип</div></div>
+              <div class="st"><div class="st-num" id="stStreak">0</div><div class="st-lbl">дней подряд</div></div>
+              <div class="st"><div class="st-num" id="stBest">0</div><div class="st-lbl">лучшая серия</div></div>
+            </div>
+            <button class="copy-btn" id="histBtn" style="width:100%;margin-top:12px">🕓 История вычислений</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ИСТОРИЯ -->
+  <div class="overlay" id="histOverlay">
+    <div class="modal">
+      <div class="m-head"><span>🕓 История вычислений</span><button class="m-close" id="histClose">✕</button></div>
+      <div class="hist-head">
+        <div class="panel-title" style="margin:0">Последние 100 запросов</div>
+        <button class="hist-clear" id="histClear">Очистить</button>
+      </div>
+      <div id="histList"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+/* ===== АТОМНЫЕ МАССЫ ===== */
+const ATOMS={H:1.008,He:4.003,Li:6.94,Be:9.012,B:10.81,C:12.011,N:14.007,O:15.999,F:18.998,Ne:20.180,
+Na:22.990,Mg:24.305,Al:26.982,Si:28.085,P:30.974,S:32.06,Cl:35.45,Ar:39.948,K:39.098,Ca:40.078,
+Sc:44.956,Ti:47.867,V:50.942,Cr:51.996,Mn:54.938,Fe:55.845,Co:58.933,Ni:58.693,Cu:63.546,Zn:65.38,
+Ga:69.723,Ge:72.63,As:74.922,Se:78.971,Br:79.904,Kr:83.798,Rb:85.468,Sr:87.62,Y:88.906,Zr:91.224,
+Nb:92.906,Mo:95.95,Tc:98,Ru:101.07,Rh:102.91,Pd:106.42,Ag:107.87,Cd:112.41,In:114.82,Sn:118.71,
+Sb:121.76,Te:127.60,I:126.90,Xe:131.29,Cs:132.91,Ba:137.33,La:138.91,Ce:140.12,Pr:140.91,Nd:144.24,
+Pm:145,Sm:150.36,Eu:151.96,Gd:157.25,Tb:158.93,Dy:162.50,Ho:164.93,Er:167.26,Tm:168.93,Yb:173.05,
+Lu:174.97,Hf:178.49,Ta:180.95,W:183.84,Re:186.21,Os:190.23,Ir:192.22,Pt:195.08,Au:196.97,
+Hg:200.59,Tl:204.38,Pb:207.2,Bi:208.98,Po:209,At:210,Rn:222,Fr:223,Ra:226,Ac:227,Th:232.04,
+Pa:231.04,U:238.03,Np:237,Pu:244,Am:243,Cm:247,Bk:247,Cf:251,Es:252,Fm:257,Md:258,No:259,Lr:262};
+
+const NA=6.022e23;
+const VM=22.4;
+
+/* ===== ПАРСЕР ФОРМУЛЫ (с поддержкой скобок) ===== */
+function parseFormula(f){
+  const counts={};let i=0;
+  function element(){
+    if(i>=f.length||!/[A-Z]/.test(f[i]))throw new Error('ожидался символ элемента');
+    let sym=f[i];i++;
+    while(i<f.length&&/[a-z]/.test(f[i])){sym+=f[i];i++}
+    if(!ATOMS[sym])throw new Error('неизвестный элемент: «'+sym+'»');
+    let mult=1;
+    if(i<f.length&&/[0-9]/.test(f[i])){
+      let num='';
+      while(i<f.length&&/[0-9]/.test(f[i])){num+=f[i];i++}
+      mult=parseInt(num);
+    }
+    counts[sym]=(counts[sym]||0)+mult;
+    return ATOMS[sym]*mult;
+  }
+  function group(){
+    let total=0;
+    while(i<f.length){
+      if(f[i]==='('){
+        i++;
+        const savedCounts={...counts};
+        Object.keys(counts).forEach(k=>delete counts[k]);
+        let inner=0;
+        while(i<f.length&&f[i]!==')')inner+=element();
+        if(i>=f.length)throw new Error('не закрыта скобка');
+        i++;
+        let mult=1;
+        if(i<f.length&&/[0-9]/.test(f[i])){
+          let num='';
+          while(i<f.length&&/[0-9]/.test(f[i])){num+=f[i];i++}
+          mult=parseInt(num);
+        }
+        Object.keys(counts).forEach(k=>{
+          counts[k]*=mult;
+          savedCounts[k]=(savedCounts[k]||0)+counts[k];
+        });
+        Object.keys(savedCounts).forEach(k=>counts[k]=savedCounts[k]);
+        total+=inner*mult;
+      }else if(f[i]===')'){break}
+      else if(f[i]==='·'||f[i]==='*'||f[i]==='∙'){
+        i++;
+        let mult=1;
+        if(i<f.length&&/[0-9]/.test(f[i])){
+          let num='';
+          while(i<f.length&&/[0-9]/.test(f[i])){num+=f[i];i++}
+          mult=parseInt(num);
+        }
+        total+=element()*mult;
+      }
+      else total+=element();
+    }
+    return total;
+  }
+  const total=group();
+  return {total,counts};
+}
+
+/* ===== ПАРСЕР ХИМИЧЕСКОГО УРАВНЕНИЯ ===== */
+function parseReaction(str){
+  const norm=str.replace(/→|->|=>/g,'=').replace(/\s+/g,' ');
+  const sides=norm.split('=');
+  if(sides.length!==2)throw new Error('в уравнении должен быть ровно один знак «=» или «→»');
+  function parseSide(s){
+    return s.split('+').map(part=>{
+      part=part.trim();
+      if(!part)throw new Error('пустая часть в уравнении');
+      let coef=1;
+      const m=part.match(/^(\d+)\s*([A-Z].*)$/);
+      if(m){coef=parseInt(m[1]);part=m[2]}
+      const {counts}=parseFormula(part);
+      return {formula:part,coef,counts};
+    });
+  }
+  return {left:parseSide(sides[0]),right:parseSide(sides[1])};
+}
+
+/* ===== УРАВНИВАНИЕ РЕАКЦИИ (метод Гаусса) ===== */
+function balanceReaction(str){
+  const norm=str.replace(/→|->|=>/g,'=').replace(/\s+/g,' ');
+  const sides=norm.split('=');
+  if(sides.length!==2)throw new Error('в уравнении должен быть один знак «=» или «→»');
+  const leftParts=sides[0].split('+').map(s=>s.trim()).filter(Boolean);
+  const rightParts=sides[1].split('+').map(s=>s.trim()).filter(Boolean);
+  const all=[...leftParts,...rightParts];
+  const parsed=all.map(p=>{
+    const {counts}=parseFormula(p);
+    return {formula:p,counts};
+  });
+  const elements=new Set();
+  parsed.forEach(p=>Object.keys(p.counts).forEach(e=>elements.add(e)));
+  const elList=[...elements];
+  const n=all.length,m=elList.length;
+  // Матрица: строки — элементы, столбцы — вещества
+  // левая часть положительна, правая — отрицательна
+  const mat=[];
+  for(let i=0;i<m;i++){
+    const row=[];
+    for(let j=0;j<n;j++){
+      const v=parsed[j].counts[elList[i]]||0;
+      row.push(j<leftParts.length?v:-v);
+    }
+    mat.push(row);
+  }
+  // Гаусс
+  const rows=mat.length,cols=mat[0].length;
+  let r=0;
+  for(let c=0;c<cols&&r<rows;c++){
+    let pivot=r;
+    for(let i=r+1;i<rows;i++)if(Math.abs(mat[i][c])>Math.abs(mat[pivot][c]))pivot=i;
+    if(Math.abs(mat[pivot][c])<1e-10)continue;
+    [mat[r],mat[pivot]]=[mat[pivot],mat[r]];
+    const pv=mat[r][c];
+    for(let j=c;j<cols;j++)mat[r][j]/=pv;
+    for(let i=0;i<rows;i++){
+      if(i!==r&&Math.abs(mat[i][c])>1e-10){
+        const f=mat[i][c];
+        for(let j=c;j<cols;j++)mat[i][j]-=f*mat[r][j];
+      }
+    }
+    r++;
+  }
+  // Свободных переменных = cols - r
+  const free=cols-r;
+  if(free<1)throw new Error('уравнение уже сбалансировано или некорректно');
+  // Находим базисное решение: присваиваем свободной переменной 1
+  const x=new Array(cols).fill(0);
+  // Свободные переменные — последние `free` столбцов (если они не pivot)
+  const pivotCol=new Array(rows).fill(-1);
+  for(let i=0;i<r;i++){
+    for(let j=0;j<cols;j++){
+      if(Math.abs(mat[i][j]-1)<1e-9){
+        let isPivot=true;
+        for(let k=0;k<r;k++)if(k!==i&&Math.abs(mat[k][j])>1e-9){isPivot=false;break}
+        if(isPivot){pivotCol[i]=j;break}
+      }
+    }
+  }
+  const pivotCols=new Set(pivotCol.filter(p=>p>=0));
+  const freeCols=[];
+  for(let j=0;j<cols;j++)if(!pivotCols.has(j))freeCols.push(j);
+  if(freeCols.length!==1){
+    // Попробуем присвоить последней свободной переменной 1
+    const fc=freeCols[0]??cols-1;
+    x[fc]=1;
+    for(let i=r-1;i>=0;i--){
+      const pc=pivotCol[i];
+      if(pc<0)continue;
+      let sum=0;
+      for(let j=pc+1;j<cols;j++)sum+=mat[i][j]*x[j];
+      x[pc]=-sum;
+    }
+  }else{
+    const fc=freeCols[0];
+    x[fc]=1;
+    for(let i=r-1;i>=0;i--){
+      const pc=pivotCol[i];
+      if(pc<0)continue;
+      let sum=0;
+      for(let j=pc+1;j<cols;j++)sum+=mat[i][j]*x[j];
+      x[pc]=-sum;
+    }
+  }
+  // Все должны быть одного знака — приведём к положительным
+  const sign=Math.sign(x.find(v=>Math.abs(v)>1e-9)||1);
+  const scaled=x.map(v=>v*sign);
+  // Найдём НОК для приведения к целым
+  function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a}
+  function lcm(a,b){return Math.abs(a*b)/gcd(a,b)}
+  // Преобразуем в дроби
+  const fracs=scaled.map(v=>{
+    for(let d=1;d<=1000;d++){
+      const n=Math.round(v*d);
+      if(Math.abs(v-n/d)<1e-7)return [n,d];
+    }
+    return [v,1];
+  });
+  let L=1;
+  fracs.forEach(f=>L=lcm(L,f[1]));
+  const coefs=fracs.map(f=>Math.round(f[0]*L/f[1]));
+  if(coefs.some(c=>c<=0))throw new Error('не удалось уравнять реакцию (проверьте правильность формул)');
+  const g=coefs.reduce((a,b)=>gcd(a,b));
+  const final=coefs.map(c=>c/g);
+  return {coefs:final,original:all};
+}
+
+/* ===== РЕЖИМЫ ===== */
+let currentMode='formula';
+
+function solveFormula(raw){
+  const {total,counts}=parseFormula(raw.trim());
+  const steps=['Разбираем формулу по элементам:'];
+  const parts=Object.entries(counts)
+    .map(([el,n])=>{
+      const m=ATOMS[el]*n;
+      steps.push('<span class="el-badge">'+el+'</span> × '+n+' = '+ATOMS[el].toFixed(3)+(n>1?' × '+n:'')+' = '+m.toFixed(3)+' г/моль');
+      return el+(n>1?n:'')+' × '+ATOMS[el].toFixed(3)+(n>1?' = '+(m).toFixed(3):'');
+    });
+  steps.push('Складываем все вклады');
+  const answer='M('+raw+') = '+total.toFixed(2)+' г/моль';
+  return {steps,answer};
+}
+
+function solveBalance(raw){
+  const {coefs,original}=balanceReaction(raw);
+  const steps=['Применяем метод алгебраических коэффициентов (Гаусс)'];
+  steps.push('Исходные вещества: '+original.join(', '));
+  const balanced=original.map((f,i)=>(coefs[i]>1?coefs[i]:'')+f).join(' + ');
+  const leftCount=raw.replace(/→|->|=>/g,'=').split('=')[0].split('+').length;
+  const left=original.slice(0,leftCount).map((f,i)=>(coefs[i]>1?coefs[i]:'')+f).join(' + ');
+  const right=original.slice(leftCount).map((f,i)=>(coefs[leftCount+i]>1?coefs[leftCount+i]:'')+f).join(' + ');
+  steps.push('Найденные коэффициенты: '+coefs.join(', '));
+  const answer=left+' = '+right;
+  return {steps,answer};
+}
+
+function solveShare(raw){
+  // Формат: H2O:O  или  H2SO4:S
+  const parts=raw.split(':').map(s=>s.trim());
+  let formula,element;
+  if(parts.length===2){
+    formula=parts[0];element=parts[1];
+  }else{
+    // Попробуем найти последний символ элемента
+    const m=raw.match(/^(.+?)([A-Z][a-z]?)$/);
+    if(!m)throw new Error('формат: формула:элемент, например H2O:O');
+    formula=m[1];element=m[2];
+  }
+  if(!ATOMS[element])throw new Error('неизвестный элемент: «'+element+'»');
+  const {total,counts}=parseFormula(formula);
+  if(!counts[element])throw new Error('в формуле '+formula+' нет элемента '+element);
+  const mass=counts[element]*ATOMS[element];
+  const share=mass/total*100;
+  const steps=['Формула: '+formula,'Масса элемента '+element+': '+counts[element]+' × '+ATOMS[element].toFixed(3)+' = '+mass.toFixed(3)+' г/моль','Общая молярная масса: '+total.toFixed(2)+' г/моль','Доля = '+mass.toFixed(3)+' / '+total.toFixed(2)+' × 100%'];
+  const answer='ω('+element+' в '+formula+') = '+share.toFixed(2)+'%';
+  return {steps,answer};
+}
+
+function solveMole(raw){
+  // Формат: m=9.8;M=H2SO4  или  V=11.2(газ)  или  N=3.011e23
+  // Поддерживаем несколько форматов
+  const parts=raw.split(';').map(s=>s.trim());
+  const data={};
+  parts.forEach(p=>{
+    const m=p.match(/^([mNVnMw])\s*=\s*(.+)$/);
+    if(!m)throw new Error('не понял запись «'+p+'». Формат: m=9.8; M=H2SO4');
+    data[m[1]]=m[2].trim();
+  });
+  const steps=['Разбираем данные задачи'];
+  let answer='';
+  // Если есть M — формула, посчитаем молярную массу
+  let M=null;
+  if(data.M){
+    const r=parseFormula(data.M);
+    M=r.total;
+    steps.push('M('+data.M+') = '+M.toFixed(2)+' г/моль');
+  }else if(data.m&&data.M===undefined){
+    // может M — это молярная масса числом
+    const mNum=parseFloat(data.m);
+    if(!isNaN(mNum))data.m=mNum;
+  }
+  // Вычисляем
+  if(data.m!==undefined&&M!==null){
+    const m=parseFloat(data.m);
+    if(isNaN(m))throw new Error('m должно быть числом');
+    const n=m/M;
+    steps.push('n = m / M = '+m+' / '+M.toFixed(2)+' = '+n.toFixed(4)+' моль');
+    const N=n*NA;
+    steps.push('N = n · Nₐ = '+N.toExponential(3)+' частиц');
+    answer='n = '+n.toFixed(4)+' моль, N = '+N.toExponential(3);
+  }else if(data.V!==undefined&&M!==null){
+    const V=parseFloat(data.V);
+    if(isNaN(V))throw new Error('V должно быть числом (в литрах)');
+    const n=V/VM;
+    steps.push('n = V / Vₘ = '+V+' / '+VM+' = '+n.toFixed(4)+' моль');
+    const m=n*M;
+    steps.push('m = n · M = '+n.toFixed(4)+' · '+M.toFixed(2)+' = '+m.toFixed(2)+' г');
+    answer='n = '+n.toFixed(4)+' моль, m = '+m.toFixed(2)+' г';
+  }else if(data.N!==undefined&&M!==null){
+    const N=parseFloat(data.N);
+    if(isNaN(N))throw new Error('N должно быть числом');
+    const n=N/NA;
+    steps.push('n = N / Nₐ = '+N.toExponential()+' / '+NA.toExponential()+' = '+n.toFixed(4)+' моль');
+    const m=n*M;
+    steps.push('m = n · M = '+m.toFixed(2)+' г');
+    answer='n = '+n.toFixed(4)+' моль, m = '+m.toFixed(2)+' г';
+  }else if(data.n!==undefined&&M!==null){
+    const n=parseFloat(data.n);
+    if(isNaN(n))throw new Error('n должно быть числом');
+    const m=n*M;
+    const N=n*NA;
+    const V=n*VM;
+    steps.push('m = n · M = '+m.toFixed(2)+' г');
+    steps.push('N = n · Nₐ = '+N.toExponential(3));
+    steps.push('V(газ, н.у.) = n · Vₘ = '+V.toFixed(2)+' л');
+    answer='m = '+m.toFixed(2)+' г, V = '+V.toFixed(2)+' л';
+  }else if(data.w!==undefined&&M!==null){
+    const w=parseFloat(data.w);
+    if(isNaN(w))throw new Error('w должно быть числом (%)');
+    steps.push('Доля элемента: '+w+'%');
+    answer='Доля = '+w+'%';
+  }else{
+    throw new Error('недостаточно данных. Укажите m, V, N или n и формулу (M=...)');
+  }
+  return {steps,answer};
+}
+
+function solve(){
+  err.style.display='none';result.style.display='none';
+  const raw=eqInput.value.trim();if(!raw)return;
+  try{
+    let res;
+    if(currentMode==='formula')res=solveFormula(raw);
+    else if(currentMode==='balance')res=solveBalance(raw);
+    else if(currentMode==='share')res=solveShare(raw);
+    else if(currentMode==='mole')res=solveMole(raw);
+    else throw new Error('неизвестный режим');
+    result.innerHTML='<div class="steps">'+res.steps.map(s=>'<div>'+s+'</div>').join('')+'</div><div class="answer">'+res.answer+'</div><button class="copy-btn" id="copyBtn">📋 Скопировать ответ</button>';
+    document.getElementById('copyBtn').onclick=()=>copyText(res.answer);
+    result.style.display='block';
+    addHistory(raw+' → '+res.answer);
+    bumpStats(currentMode);
+  }catch(e){err.textContent='Не получилось: '+e.message;err.style.display='block'}
+}
+
+/* ===== UI ===== */
+const eqInput=document.getElementById('eq');
+const btn=document.getElementById('btn');
+const err=document.getElementById('err');
+const result=document.getElementById('result');
+
+btn.onclick=solve;
+eqInput.addEventListener('keydown',e=>{if(e.key==='Enter')solve()});
+
+document.querySelectorAll('.key[data-ins]').forEach(k=>{
+  k.addEventListener('click',()=>{
+    const text=k.dataset.ins;
+    const start=eqInput.selectionStart??eqInput.value.length;
+    const end=eqInput.selectionEnd??eqInput.value.length;
+    eqInput.value=eqInput.value.slice(0,start)+text+eqInput.value.slice(end);
+    eqInput.focus();eqInput.setSelectionRange(start+text.length,start+text.length);
+  });
+});
+document.querySelector('.key[data-del]').addEventListener('click',()=>{
+  const start=eqInput.selectionStart??eqInput.value.length;
+  const end=eqInput.selectionEnd??eqInput.value.length;
+  if(start===end&&start>0){eqInput.value=eqInput.value.slice(0,start-1)+eqInput.value.slice(end);eqInput.focus();eqInput.setSelectionRange(start-1,start-1)}
+  else if(start!==end){eqInput.value=eqInput.value.slice(0,start)+eqInput.value.slice(end);eqInput.focus();eqInput.setSelectionRange(start,start)}
+});
+document.querySelector('.key[data-clear]').addEventListener('click',()=>{eqInput.value='';eqInput.focus()});
+
+/* ===== ВКЛАДКИ РЕЖИМОВ ===== */
+const placeholders={
+  formula:'H2SO4',
+  balance:'H2 + O2 = H2O',
+  share:'H2O:O',
+  mole:'m=9.8; M=H2SO4'
+};
+document.querySelectorAll('.mode-tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.mode-tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    currentMode=tab.dataset.mode;
+    eqInput.placeholder=placeholders[currentMode];
+    eqInput.value='';
+    result.style.display='none';
+    err.style.display='none';
+  });
+});
+
+/* ===== ВИДЖЕТЫ ===== */
+document.querySelectorAll('.w-head').forEach(h=>{
+  h.addEventListener('click',()=>h.parentElement.classList.toggle('collapsed'));
+});
+
+/* ===== TOAST / COPY ===== */
+let toastTimer=null;
+function showToast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),1600);
+}
+function copyText(t){
+  const done=()=>showToast('Скопировано ✅');
+  const fail=()=>showToast('Не получилось скопировать');
+  const fallback=()=>{
+    try{
+      const ta=document.createElement('textarea');
+      ta.value=t;ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);done();
+    }catch(e){fail()}
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(done).catch(fallback);
+  }else fallback();
+}
+
+/* ===== ИСТОРИЯ ===== */
+const HIST_KEY='xim-history';
+const HIST_MAX=100;
+let history=[];
+try{history=JSON.parse(localStorage.getItem(HIST_KEY)||'[]')}catch(e){history=[]}
+function renderHistory(){
+  const list=document.getElementById('histList');
+  list.innerHTML='';
+  if(!history.length){
+    list.innerHTML='<div class="hist-empty">История пуста — реши что-нибудь, и здесь появятся запросы</div>';
+    return;
+  }
+  history.forEach(h=>{
+    const d=document.createElement('div');
+    d.className='hist-item';
+    d.textContent=h;
+    d.onclick=()=>{
+      histOverlay.classList.remove('open');
+      // Разбираем на исходный запрос (до →)
+      const m=h.match(/^(.+?)\s*→/);
+      if(m){
+        eqInput.value=m[1].trim();
+        solve();
+        window.scrollTo({top:0,behavior:'smooth'});
+      }
+    };
+    list.appendChild(d);
+  });
+}
+function addHistory(text){
+  if(history[0]===text)return;
+  history=history.filter(h=>h!==text);
+  history.unshift(text);
+  if(history.length>HIST_MAX)history.length=HIST_MAX;
+  try{localStorage.setItem(HIST_KEY,JSON.stringify(history))}catch(e){}
+}
+document.getElementById('histClear').onclick=()=>{
+  history=[];try{localStorage.removeItem(HIST_KEY)}catch(e){}
+  renderHistory();
+};
+const histOverlay=document.getElementById('histOverlay');
+const histClose=document.getElementById('histClose');
+histClose.addEventListener('click',()=>histOverlay.classList.remove('open'));
+histOverlay.addEventListener('click',e=>{if(e.target===histOverlay)histOverlay.classList.remove('open')});
+document.getElementById('histBtn').onclick=()=>{histOverlay.classList.add('open');renderHistory()};
+
+/* ===== СТАТИСТИКА (общая для всех страниц) ===== */
+const STAT_KEY='allator-stats';
+let stats={total:0,byType:{},streak:0,lastDay:'',bestSeries:0};
+try{const s=JSON.parse(localStorage.getItem(STAT_KEY)||'null');if(s&&typeof s.total==='number')stats=s}catch(e){}
+function saveStats(){try{localStorage.setItem(STAT_KEY,JSON.stringify(stats))}catch(e){}}
+function renderStats(){
+  document.getElementById('stTotal').textContent=stats.total;
+  document.getElementById('stStreak').textContent=stats.streak||0;
+  document.getElementById('stBest').textContent=stats.bestSeries||0;
+  const fav=Object.entries(stats.byType).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('stFav').textContent=fav?({'formula':'M(в-ва)','balance':'Уравн.','share':'Доля','mole':'Моли','линейные':'Лин.','квадратные':'Квадр.','выражения':'Выраж.','неравенства':'Нерав.','системы':'Сист.'}[fav[0]]||fav[0]):'—';
+}
+function bumpStats(type){
+  stats.total++;
+  stats.byType[type]=(stats.byType[type]||0)+1;
+  const today=new Date().toISOString().slice(0,10);
+  if(stats.lastDay!==today){
+    const yesterday=new Date(Date.now()-864e5).toISOString().slice(0,10);
+    stats.streak=(stats.lastDay===yesterday)?(stats.streak||0)+1:1;
+    stats.lastDay=today;
+  }
+  saveStats();renderStats();
+}
+renderStats();
+
+/* ===== ТРЕНАЖЁР ===== */
+const trEq=document.getElementById('trEq');
+const trAns=document.getElementById('trAns');
+const trFeed=document.getElementById('trFeed');
+const trSeries=document.getElementById('trSeries');
+const trBest=document.getElementById('trBest');
+let trainerMode='molmass';
+let curTask=null;
+let series=0;
+
+function rndInt(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+const SIMPLE_ELEMENTS=[
+  {sym:'H',m:1.008},{sym:'O',m:15.999},{sym:'C',m:12.011},{sym:'N',m:14.007},
+  {sym:'Na',m:22.990},{sym:'Cl',m:35.45},{sym:'S',m:32.06},{sym:'K',m:39.098},
+  {sym:'Ca',m:40.078},{sym:'Fe',m:55.845},{sym:'Mg',m:24.305},{sym:'Al',m:26.982}
+];
+
+function genMolMass(){
+  const variants=[
+    ['H2O',18.015],['CO2',44.009],['H2SO4',98.072],['NaCl',58.44],
+    ['CaCO3',100.086],['NaOH',39.997],['HCl',36.458],['NH3',17.03],
+    ['CH4',16.043],['C2H5OH',46.068],['HNO3',63.012],['KOH',56.105],
+    ['H3PO4',97.994],['Fe2O3',159.687],['Al2O3',101.96],['MgO',40.304],
+    ['SO2',64.066],['SO3',80.066],['Na2CO3',105.988],['Ca(OH)2',74.092]
+  ];
+  const pick=variants[rndInt(0,variants.length-1)];
+  return {eq:'M('+pick[0]+') = ?',ans:pick[1],formula:pick[0],type:'molmass'};
+}
+
+function genBalance(){
+  const variants=[
+    ['H2 + O2 = H2O','2H2 + O2 = 2H2O'],
+    ['N2 + H2 = NH3','N2 + 3H2 = 2NH3'],
+    ['Fe + O2 = Fe2O3','4Fe + 3O2 = 2Fe2O3'],
+    ['Al + O2 = Al2O3','4Al + 3O2 = 2Al2O3'],
+    ['C + O2 = CO','2C + O2 = 2CO'],
+    ['Na + Cl2 = NaCl','2Na + Cl2 = 2NaCl'],
+    ['Mg + O2 = MgO','2Mg + O2 = 2MgO'],
+    ['K + O2 = K2O','4K + O2 = 2K2O'],
+    ['P + O2 = P2O5','4P + 5O2 = 2P2O5'],
+    ['H2 + Cl2 = HCl','H2 + Cl2 = 2HCl'],
+    ['Ca + O2 = CaO','2Ca + O2 = 2CaO'],
+    ['Fe + Cl2 = FeCl3','2Fe + 3Cl2 = 2FeCl3']
+  ];
+  const pick=variants[rndInt(0,variants.length-1)];
+  return {eq:'Уравняй: '+pick[0],ans:pick[1],type:'balance'};
+}
+
+function genShare(){
+  const variants=[
+    ['H2O','H',11.19],['H2O','O',88.81],
+    ['CO2','C',27.29],['CO2','O',72.71],
+    ['H2SO4','S',32.69],['H2SO4','O',65.30],
+    ['NaCl','Na',39.34],['NaCl','Cl',60.66],
+    ['CaCO3','Ca',40.04],['CaCO3','C',12.00],
+    ['Fe2O3','Fe',69.94],['Fe2O3','O',30.06],
+    ['NH3','N',82.24],['NH3','H',17.76]
+  ];
+  const pick=variants[rndInt(0,variants.length-1)];
+  return {eq:'ω('+pick[1]+' в '+pick[0]+') = ?',ans:pick[2],formula:pick[0]+'_'+pick[1],type:'share'};
+}
+
+function genTask(){
+  let t;
+  if(trainerMode==='molmass')t=genMolMass();
+  else if(trainerMode==='balance')t=genBalance();
+  else if(trainerMode==='share')t=genShare();
+  else t=genMolMass();
+  curTask=t;
+  trEq.textContent=t.eq;
+  trAns.value='';
+  trFeed.textContent='';
+  trFeed.className='t-feed';
+}
+
+function checkTrainer(){
+  if(!curTask){genTask();return}
+  const raw=trAns.value.trim().replace(',','.').replace(/\s+/g,'');
+  if(!raw){trFeed.textContent='Введи ответ';trFeed.className='t-feed bad';return}
+  let ok=false;
+  if(curTask.type==='balance'){
+    // Нормализуем оба варианта: убираем пробелы, сравниваем коэффициенты
+    const norm=s=>s.replace(/\s+/g,'').replace(/→/g,'=').replace(/->/g,'=').replace(/=>/g,'=');
+    ok=norm(raw)===norm(curTask.ans);
+  }else{
+    const v=parseFloat(raw);
+    if(isNaN(v)){trFeed.textContent='Ответ должен быть числом';trFeed.className='t-feed bad';return}
+    ok=Math.abs(v-curTask.ans)<0.5; // допуск 0.5%
+  }
+  if(ok){
+    series++;
+    if(series>stats.bestSeries){stats.bestSeries=series;saveStats();trBest.textContent=stats.bestSeries}
+    trSeries.textContent=series;
+    trFeed.textContent='✅ Верно! Серия: '+series+(series>=5?' — огонь! 🔥':'');
+    trFeed.className='t-feed ok';
+    bumpStats('trainer_'+curTask.type);
+    setTimeout(genTask,900);
+  }else{
+    series=0;
+    trSeries.textContent=0;
+    trFeed.textContent='❌ Не то. Правильный ответ: '+curTask.ans;
+    trFeed.className='t-feed bad';
+  }
+}
+
+document.querySelectorAll('.t-opt[data-gen]').forEach(b=>{
+  b.addEventListener('click',()=>{
+    trainerMode=b.dataset.gen;
+    document.querySelectorAll('.t-opt[data-gen]').forEach(x=>x.classList.toggle('active',x===b));
+    genTask();
+  });
+});
+document.getElementById('trCheck').onclick=checkTrainer;
+document.getElementById('trNew').onclick=()=>{series=0;trSeries.textContent=0;genTask()};
+trAns.addEventListener('keydown',e=>{if(e.key==='Enter')checkTrainer()});
+trBest.textContent=stats.bestSeries||0;
+genTask();
+
+/* ===== КОНВЕРТЕР ===== */
+const CONV={
+  mass:{units:[['г',1],['кг',1000],['т',1e6],['мг',0.001]]},
+  volume:{units:[['мл',0.001],['л',1],['м³',1000],['см³',0.001]]},
+  pressure:{units:[['Па',1],['кПа',1000],['МПа',1e6],['атм',101325],['мм рт.ст.',133.322]]},
+  temp:{units:[['°C',1],['K',1],['°F',1]],special:true}
+};
+const convCat=document.getElementById('convCat');
+const convFrom=document.getElementById('convFrom');
+const convTo=document.getElementById('convTo');
+const convVal=document.getElementById('convVal');
+const convRes=document.getElementById('convRes');
+function fillUnits(){
+  const cat=CONV[convCat.value];
+  convFrom.innerHTML='';convTo.innerHTML='';
+  cat.units.forEach(([name])=>{
+    convFrom.add(new Option(name,name));
+    convTo.add(new Option(name,name));
+  });
+  convTo.selectedIndex=Math.min(1,convTo.options.length-1);
+  convConvert();
+}
+function tempToC(v,u){return u==='°C'?v:u==='°F'?(v-32)*5/9:v-273.15}
+function cToTemp(c,u){return u==='°C'?c:u==='°F'?c*9/5+32:c+273.15}
+function fmt(x){
+  if(!isFinite(x))return '∞';
+  if(Number.isInteger(x))return x.toString();
+  if(Math.abs(x)>1e5||Math.abs(x)<1e-3)return x.toExponential(4);
+  return (+x.toPrecision(8)).toString();
+}
+function convConvert(){
+  const cat=CONV[convCat.value];
+  const v=parseFloat(convVal.value.replace(',','.'));
+  if(isNaN(v)){convRes.textContent='—';return}
+  let out;
+  if(cat.special){
+    out=cToTemp(tempToC(v,convFrom.value),convTo.value);
+  }else{
+    const k=cat.units.find(u=>u[0]===convFrom.value)[1];
+    const kk=cat.units.find(u=>u[0]===convTo.value)[1];
+    out=v*k/kk;
+  }
+  convRes.textContent=fmt(out)+' '+convTo.value;
+}
+convCat.addEventListener('change',fillUnits);
+convFrom.addEventListener('change',convConvert);
+convTo.addEventListener('change',convConvert);
+convVal.addEventListener('input',convConvert);
+fillUnits();
+
+/* ===== МЕНЮ ===== */
+const menuBtn=document.getElementById('menuBtn');
+const menu=document.getElementById('menu');
+menuBtn.addEventListener('click',e=>{
+  e.stopPropagation();
+  menu.classList.toggle('open');
+  menuBtn.classList.toggle('active',menu.classList.contains('open'));
+});
+document.addEventListener('click',e=>{
+  if(!menu.contains(e.target)&&e.target!==menuBtn){
+    menu.classList.remove('open');
+    menuBtn.classList.remove('active');
+  }
+});
+
+/* ===== ТЕМА ===== */
+const themeToggle=document.getElementById('themeToggle');
+let currentTheme=localStorage.getItem('solver-theme');
+if(!currentTheme){
+  currentTheme=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+}
+document.documentElement.setAttribute('data-theme',currentTheme);
+themeToggle.addEventListener('click',()=>{
+  currentTheme=currentTheme==='light'?'dark':'light';
+  document.documentElement.setAttribute('data-theme',currentTheme);
+  localStorage.setItem('solver-theme',currentTheme);
+});
+</script>
+</body>
+</html>
+
