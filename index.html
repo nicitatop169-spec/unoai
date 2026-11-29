@@ -15,6 +15,7 @@ body{font-family:'Segoe UI',sans-serif;min-height:100vh;background:linear-gradie
 .blob-1{width:300px;height:300px;background:rgba(255,119,198,.5);top:-80px;left:-80px}
 .blob-2{width:260px;height:260px;background:rgba(56,232,234,.4);bottom:-60px;right:-60px;animation-delay:-7s}
 @keyframes float{from{transform:translate(0,0) scale(1)}to{transform:translate(40px,30px) scale(1.15)}}
+/* ===== РАСКЛАДКА: центр + боковые колонки ===== */
 .layout{position:relative;z-index:1;display:flex;flex-direction:column;max-width:1280px;margin:0 auto;gap:14px;align-items:stretch}
 .col-c{order:1}.col-l{order:2}.col-r{order:3}
 @media(min-width:1100px){
@@ -66,6 +67,7 @@ button.solve:active{transform:scale(.97)}
 .key:active{background:var(--key-bg-active);color:#fff;transform:scale(.93)}
 .key.fn{background:var(--key-fn-bg);color:var(--key-fn-text)}
 .key.del{background:var(--key-del-bg);color:var(--key-del-text)}
+@media(min-width:1100px){.keypad{grid-template-columns:repeat(6,1fr)}h1{font-size:24px}}
 .error{color:var(--err-text);background:var(--err-bg);margin-top:14px;display:none;font-size:14px;border-radius:10px;padding:10px 14px;animation:shake .4s ease}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .result{margin-top:22px;background:var(--result-bg);border-radius:14px;padding:16px;display:none;line-height:1.7;color:var(--text-main);font-size:15px;overflow-x:auto;animation:appear .35s ease both}
@@ -73,6 +75,7 @@ button.solve:active{transform:scale(.97)}
 .result .answer{margin-top:10px;padding-top:10px;border-top:1px dashed var(--divider);font-size:19px;font-weight:700;color:var(--accent);word-break:break-word}
 .copy-btn{margin-top:12px;padding:8px 16px;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
 .copy-btn:hover{background:var(--accent);color:#fff}
+/* ===== ВИДЖЕТЫ ===== */
 .tip{background:var(--result-bg);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55;color:var(--text-main)}
 .tip .t-ico{font-size:18px;margin-right:6px}
 .widget{background:var(--result-bg);border-radius:14px;padding:14px 16px}
@@ -139,6 +142,7 @@ canvas{margin-top:18px;width:100%;height:260px;border-radius:14px;background:var
 .hist-clear{border:none;background:var(--key-del-bg);color:var(--key-del-text);border-radius:8px;padding:5px 12px;font-size:11px;font-weight:600;cursor:pointer;flex-shrink:0}
 .toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,20px);opacity:0;background:var(--accent-dark);color:#fff;padding:10px 20px;border-radius:999px;font-size:14px;font-weight:600;pointer-events:none;transition:.3s;z-index:200;box-shadow:var(--shadow)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+/* ===== Плавная анимация для функциональных кнопок ===== */
 .key.fn,.key.del,
 .ckey.op,.ckey.clr,.ckey.eq,
 button.solve,.menu-item,.menu-btn,
@@ -235,6 +239,27 @@ button.solve:active,.menu-item:active,.menu-btn:active,
           </div>
         </div>
       </div>
+
+      <div class="card">
+        <div class="widget" id="convWidget" style="background:transparent;padding:0">
+          <div class="w-head"><span class="panel-title">📐 Конвертер величин</span><span class="w-arrow">▾</span></div>
+          <div class="w-body">
+            <select class="sel" id="convCat" style="width:100%">
+              <option value="Длина">Длина</option>
+              <option value="Масса">Масса</option>
+              <option value="Время">Время</option>
+              <option value="Температура">Температура</option>
+            </select>
+            <div class="c-row">
+              <input type="text" id="convVal" value="1" autocomplete="off" inputmode="decimal">
+              <select class="sel" id="convFrom"></select>
+              <span class="c-arrow">→</span>
+              <select class="sel" id="convTo"></select>
+            </div>
+            <div class="conv-res" id="convRes"></div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- ЦЕНТРАЛЬНАЯ КОЛОНКА -->
@@ -258,7 +283,6 @@ button.solve:active,.menu-item:active,.menu-btn:active,
             <button class="menu-item" data-open="chem"><span class="ico">⚗️</span>Химический калькулятор</button>
             <div class="menu-sep"></div>
             <div class="menu-label">Настройки</div>
-            <button class="menu-item" data-open="conv"><span class="ico">📐</span>Конвертер величин</button>
             <button class="menu-item" data-open="hist"><span class="ico">🕓</span>История вычислений</button>
             <button class="menu-item" data-open="ai"><span class="ico">🤖</span>Спросить у ИИ-ассистента</button>
           </div>
@@ -366,26 +390,6 @@ button.solve:active,.menu-item:active,.menu-btn:active,
       <div class="calc-prev">Введите формулу вещества — покажу молярную массу</div>
       <div class="chem-err" id="chemErr"></div>
       <div class="chem-res" id="chemRes"></div>
-    </div>
-  </div>
-
-  <!-- КОНВЕРТЕР ВЕЛИЧИН (в настройках) -->
-  <div class="overlay" id="convOverlay">
-    <div class="modal">
-      <div class="m-head"><span>📐 Конвертер величин</span><button class="m-close" id="convClose">✕</button></div>
-      <select class="sel" id="convCat" style="width:100%">
-        <option value="Длина">Длина</option>
-        <option value="Масса">Масса</option>
-        <option value="Время">Время</option>
-        <option value="Температура">Температура</option>
-      </select>
-      <div class="c-row">
-        <input type="text" id="convVal" value="1" autocomplete="off" inputmode="decimal">
-        <select class="sel" id="convFrom"></select>
-        <span class="c-arrow">→</span>
-        <select class="sel" id="convTo"></select>
-      </div>
-      <div class="conv-res" id="convRes"></div>
     </div>
   </div>
 
@@ -550,6 +554,7 @@ function evalNode(node,env){
     case'lim':return limitOf(node,env);
   }
 }
+/* ===== Интеграл: метод Симпсона + бесконечные границы ===== */
 function integrate(node,env){
   const a=evalNode(node.a,env),b=evalNode(node.b,env);
   const fx=t=>evalNode(node.body,{...env,x:t});
@@ -589,6 +594,7 @@ function integrate(node,env){
   const left=integrate({a:{t:'num',v:-Infinity},b:{t:'num',v:0},body:node.body},env);
   return left+right;
 }
+/* ===== Σ и ∏ ===== */
 function sumProd(node,env){
   const a=evalNode(node.a,env),b=evalNode(node.b,env);
   if(!Number.isFinite(a)||!Number.isFinite(b))throw new Error('границы Σ/∏ должны быть конечными числами');
@@ -602,12 +608,14 @@ function sumProd(node,env){
   }
   return acc;
 }
+/* ===== Производная d/dx в точке ===== */
 function derivative(node,env){
   const x0=evalNode(node.x0,env);
   const f=t=>evalNode(node.f,{...env,x:t});
   const h=1e-5*(1+Math.abs(x0));
   return (f(x0+h)-f(x0-h))/(2*h);
 }
+/* ===== Предел x→x0 ===== */
 function limitOf(node,env){
   const x0=evalNode(node.x0,env);
   const f=t=>evalNode(node.f,{...env,x:t});
@@ -828,6 +836,7 @@ function solveSystem(chunks){
   steps.push(common.length?'Пересечение решений дало '+common.length+' корень(ней)':'Множества корней не пересекаются');
   return {steps,answer,f:firstF,roots:common,type:'системы'};
 }
+/* ===== Чистое выражение без «=» — просто считаем ===== */
 function solveExpression(str){
   const node=parse(tokenize(str));
   if(hasX(node)){
@@ -886,6 +895,7 @@ function solve(){
     if(res.f)drawPlot(res.f,res.roots||[]);
   }catch(e){err.textContent='Не получилось разобрать: '+e.message;err.style.display='block'}
 }
+/* ===== Копирование ответа ===== */
 let toastTimer=null;
 function showToast(msg){
   const el=document.getElementById('toast');
@@ -909,6 +919,7 @@ function copyText(t){
     navigator.clipboard.writeText(t).then(done).catch(fallback);
   }else fallback();
 }
+/* ===== История вычислений: максимум 100 ===== */
 const HIST_KEY='allator-history';
 const HIST_MAX=100;
 let history=[];
@@ -964,9 +975,11 @@ document.querySelector('.key[data-del]').addEventListener('click',()=>{
   else if(start!==end){eqInput.value=eqInput.value.slice(0,start)+eqInput.value.slice(end);eqInput.focus();eqInput.setSelectionRange(start,start)}
 });
 document.querySelector('.key[data-clear]').addEventListener('click',()=>{eqInput.value='';eqInput.focus()});
+/* ===== Сворачиваемые виджеты ===== */
 document.querySelectorAll('.w-head').forEach(h=>{
   h.addEventListener('click',()=>h.parentElement.classList.toggle('collapsed'));
 });
+/* ===== СОВЕТ ДНЯ ===== */
 const TIPS=[
   'Проверяй корни подстановкой: подставь ответ обратно в уравнение — совпало? Значит, верно.',
   'Перед дискриминантом приведи уравнение к виду ax² + bx + c = 0 — так меньше шансов потерять знак.',
@@ -985,6 +998,7 @@ const TIPS=[
   for(const c of dayKey)hash=(hash*31+c.charCodeAt(0))>>>0;
   document.getElementById('tipText').textContent=TIPS[hash%TIPS.length];
 })();
+/* ===== СТАТИСТИКА ===== */
 const STAT_KEY='allator-stats';
 let stats={total:0,byType:{},streak:0,lastDay:'',bestSeries:0};
 try{const s=JSON.parse(localStorage.getItem(STAT_KEY)||'null');if(s&&typeof s.total==='number')stats=s}catch(e){}
@@ -1008,6 +1022,7 @@ function bumpStats(type){
   saveStats();renderStats();
 }
 renderStats();
+/* ===== ТРЕНАЖЁР ===== */
 const trEq=document.getElementById('trEq');
 const trAns=document.getElementById('trAns');
 const trFeed=document.getElementById('trFeed');
@@ -1084,7 +1099,7 @@ document.getElementById('trNew').onclick=()=>{series=0;trSeries.textContent=0;ge
 trAns.addEventListener('keydown',e=>{if(e.key==='Enter')checkTrainer()});
 trBest.textContent=stats.bestSeries||0;
 genTask();
-/* ===== КОНВЕРТЕР (теперь в окне из настроек) ===== */
+/* ===== КОНВЕРТЕР ===== */
 const CONV={
   'Длина':{units:[['мм',0.001],['см',0.01],['м',1],['км',1000]]},
   'Масса':{units:[['г',0.001],['кг',1],['т',1000]]},
@@ -1148,18 +1163,17 @@ document.querySelectorAll('.menu-item[data-open]').forEach(item=>{
     menuBtn.classList.remove('active');
     if(what==='calc'){calcOverlay.classList.add('open');calcDisplay.focus()}
     else if(what==='chem'){chemOverlay.classList.add('open');chemInput.focus()}
-    else if(what==='conv'){convOverlay.classList.add('open');convVal.focus()}
     else if(what==='hist'){histOverlay.classList.add('open');renderHistory()}
     else if(what==='ai'){window.open('https://alice.yandex.ru/','_blank')}
     else if(what==='allator'){
       calcOverlay.classList.remove('open');
       chemOverlay.classList.remove('open');
-      convOverlay.classList.remove('open');
       histOverlay.classList.remove('open');
       window.scrollTo({top:0,behavior:'smooth'});
     }
   });
 });
+/* ===== Тема: сохранённая > системная ===== */
 const themesBox=document.getElementById('themes');
 const customBtn=document.getElementById('customBtn');
 const panel=document.getElementById('panel');
@@ -1350,10 +1364,6 @@ function chemCalc(){
 }
 chemInput.addEventListener('keydown',e=>{if(e.key==='Enter')chemCalc()});
 chemInput.addEventListener('input',chemCalc);
-const convOverlay=document.getElementById('convOverlay');
-const convClose=document.getElementById('convClose');
-convClose.addEventListener('click',()=>convOverlay.classList.remove('open'));
-convOverlay.addEventListener('click',e=>{if(e.target===convOverlay)convOverlay.classList.remove('open')});
 const histOverlay=document.getElementById('histOverlay');
 const histClose=document.getElementById('histClose');
 histClose.addEventListener('click',()=>histOverlay.classList.remove('open'));
